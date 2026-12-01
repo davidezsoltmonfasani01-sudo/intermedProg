@@ -27,11 +27,11 @@
         </c:choose>
 
         <c:choose>
-            <c:when test="${param.sort == 'ASC'}">
-                <c:set var="versoOrdine" value="ASC" />
+            <c:when test="${param.sort == 'DESC'}">
+                <c:set var="versoOrdine" value="DESC" />
             </c:when>
             <c:otherwise>
-                <c:set var="versoOrdine" value="DESC" />
+                <c:set var="versoOrdine" value="ASC" />
             </c:otherwise>
         </c:choose>
 

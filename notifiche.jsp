@@ -13,7 +13,7 @@ import="java.sql.*" %>
 
 
 <sql:query var="notifiche">
-    SELECT n.ID_notifica, n.Data_ora, t.Messaggio, n.ID_stato, t.Descrizione, s.Stato, t.Risorsa
+    SELECT n.ID_notifica, n.Data_ora, t.Messaggio, n.ID_stato, t.Descrizione, s.Stato, t.Risorsa, t.Pagina
     FROM Notifiche n
     INNER JOIN Tipi_Notifiche t ON n.ID_tipo = t.ID_tipo
     INNER JOIN Stati s ON n.ID_stato = s.ID_stato	
@@ -37,7 +37,7 @@ import="java.sql.*" %>
 </sql:query>
 
 <%@ include file="layout_top.jspf" %>
-<%@ include file="navbar_nouser.jspf" %>
+
 
 <tr valign="top">
     <td align="center">
@@ -109,6 +109,7 @@ import="java.sql.*" %>
                                                 <form action="a_notifiche.jsp" method="post" style="display:flex; gap:8px;">
                                                     <input type="hidden" name="id" value="${n.ID_notifica}" />
                                                     <input type="hidden" name="risorsa" value="${n.Risorsa}" />
+                                                       <input type="hidden" name="pagina" value="${n.Pagina}" />
                                                     <input type="hidden" name="vAll" value="${vAll}" />
 
                                                 <button class="card" type="submit" name="action" value="s_read" title="Segna come letto"

@@ -25,15 +25,30 @@
     <jsp:forward page="pagina_diario.jsp"/>
 </c:if>
 <c:set var="d_page_info" value="${d_page_info.rows[0]}"/>
-<%-- Definisco chi è il mettende e il destinatario in base al ruolo e faccio le query di conseguenza --%>
+<%-- Definisco chi ÃÂ¨ il mettende e il destinatario in base al ruolo e faccio le query di conseguenza --%>
 <tr valign="top">
     <td align="center">
         <table>
             <tr>
                 <td class="back">
-                    <a href="${user.ruolo == 'PZ' ? 'pagina_diario.jsp' : 'v_pagina_diario.jsp'}?id_pagina=${param.id_pagina}">
-                        <img class="img-btn" src="back.svg" title="indetro" alt="indietro">
-                    </a>
+                    <c:choose>
+    <c:when test="${user.ruolo == 'PZ'}">
+        <c:url var="backUrl" value="pagina_diario.jsp">
+            <c:param name="id_pagina" value="${param.id_pagina}"/>
+        </c:url>
+    </c:when>
+    <c:otherwise>
+        <c:url var="backUrl" value="v_pagina_diario.jsp">
+            <c:param name="id_pagina" value="${param.id_pagina}"/>
+            <c:param name="id_paziente" value="${d_page_info.ID_pz}"/>
+        </c:url>
+    </c:otherwise>
+</c:choose>
+
+<a href="${backUrl}">
+    <img class="img-btn" src="back.svg" title="indietro" alt="indietro">
+</a>
+
                 </td>
                 <td>
                     <h1>
@@ -46,7 +61,7 @@
         </table>
         <c:choose>
             <c:when test="${user.ruolo =='KC'}">
-                <%-- controllo se è il KC ASSOCIATO --%>
+                <%-- controllo se ÃÂ¨ il KC ASSOCIATO --%>
                 <sql:query var="associazione_KC_PZ">
                     SELECT a.*
                     FROM Associazioni_KC_PZ a
@@ -83,7 +98,7 @@
                         <%@ include file="annotazioni_new.jspf" %>
                     </c:when>
                     <c:otherwise>
-                        <%-- da inserire controlli se il medico può vedere le cose o meno --%>
+                        <%-- da inserire controlli se il medico puÃÂ² vedere le cose o meno --%>
                         <%@ include file="annotazioni_chat.jspf" %>
                     </c:otherwise>
                 </c:choose>

@@ -52,22 +52,28 @@
                                 <div class="legenda-pb-item"><span class="dot bg-grassi"></span> Grassi</div>
                                 <div class="legenda-pb-item"><span class="dot bg-proteine"></span> Proteine</div>
                             </div>
-                            <c:set var="per_carb" value="${alimento.glucidi * 400/ alimento.energia}"/>
-                            <c:set var="per_grassi" value="${alimento.lipidi * 900/ alimento.energia}"/>
-                            <c:set var="per_proteine" value="${alimento.proteine * 400/ alimento.energia}"/>
+                            <c:set var="per_carb" value="${alimento.glucidi * 400 / alimento.energia}"/>
+                            <c:set var="per_grassi" value="${alimento.lipidi * 900 / alimento.energia}"/>
+                            <c:set var="per_proteine" value="${alimento.proteine * 400 / alimento.energia}"/>
+
+                            <fmt:setLocale value="en_US" />
+                            <fmt:formatNumber value="${per_carb}" maxFractionDigits="1" minFractionDigits="1" var="carb_fmt" />
+                            <fmt:formatNumber value="${per_grassi}" maxFractionDigits="1" minFractionDigits="1" var="grassi_fmt" />
+                            <fmt:formatNumber value="${per_proteine}" maxFractionDigits="1" minFractionDigits="1" var="proteine_fmt" />
 
                             <div class="progress-bar">
-                                <div class="bg-carb" style="width: ${per_carb};"></div>
-                                <div class="bg-grassi" style="width: ${per_grassi};"></div>
-                                <div class="bg-proteine" style="width: ${per_proteine};"></div>
+                                <div class="bg-carb" style="width: ${carb_fmt}%;"></div>
+                                <div class="bg-grassi" style="width: ${grassi_fmt}%;"></div>
+                                <div class="bg-proteine" style="width: ${proteine_fmt}%;"></div>
                             </div>
                             <div class="macro-percentuali">
-                                <span>${per_carb}%</span>
+                                <span>${carb_fmt}%</span>
                                 <div class="macro-percentuali-destra">
-                                    <span>${per_grassi}%</span>
-                                    <span>${per_proteine}%</span>
+                                    <span>${grassi_fmt}%</span>
+                                    <span>${proteine_fmt}%</span>
                                 </div>
                             </div>
+
                         </td>
                     </tr>
                     <tr>

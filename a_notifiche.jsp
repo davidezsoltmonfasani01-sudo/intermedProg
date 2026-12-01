@@ -10,11 +10,9 @@ import="java.sql.*" %>
 
 <c:choose>
   
-    <c:when test="${param.action == 'GoTo' && not empty param.risorsa}">
-        <c:redirect url="${param.risorsa}.jsp   " />
+    <c:when test="${param.action == 'GoTo' && not empty param.pagina && not empty param.pagina}">
+        <c:redirect url="${param.pagina}" />
     </c:when>
-
-
     <c:otherwise>
         <jsp:forward page="notifiche.jsp" />
     </c:otherwise>
