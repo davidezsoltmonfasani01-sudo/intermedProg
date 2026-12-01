@@ -15,7 +15,7 @@ import="java.sql.*" %>
     </c:when>
 
     <c:when test="${empty param.id_prenotazione}">
-        <jsp:forward page="lista_visite.jsp"/>
+        <jsp:forward page="lista_prenotazioni.jsp"/>
     </c:when>
 
     <c:when test="${user.Ruolo == 'MN' && param.azione == 'accetta'}">
@@ -59,9 +59,9 @@ import="java.sql.*" %>
 
     <c:when test="${user.Ruolo == 'MN' && param.azione == 'effettuata'}">
 
-        <sql:update>
+        <sql:update var="prenotazione_aggiornata">
             UPDATE Prenotazioni
-            SET ID_stato = 7
+            SET ID_stato = 15
             WHERE ID_prenotazione = ?
             AND ID_mn = ?
             AND ID_stato = 4
@@ -69,6 +69,14 @@ import="java.sql.*" %>
             <sql:param value="${param.id_prenotazione}"/>
             <sql:param value="${user.ID}"/>
         </sql:update>
+
+        <c:if test="${prenotazione_aggiornata == 1}">
+            <sql:update>
+                INSERT INTO Visite (ID_prenotazione, ID_stato) VALUES (?, 7)
+
+                <sql:param value="${param.id_prenotazione}"/>
+            </sql:update>
+        </c:if>
 
         <jsp:forward page="dettaglio_prenotazione.jsp">
             <jsp:param name="id_prenotazione" value="${param.id_prenotazione}"/>
@@ -98,7 +106,7 @@ import="java.sql.*" %>
 
 
     <c:otherwise>
-        <jsp:forward page="lista_visite.jsp"/>
+        <jsp:forward page="lista_prenotazioni.jsp"/>
     </c:otherwise>
 
 </c:choose>

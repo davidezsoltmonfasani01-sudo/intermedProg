@@ -16,7 +16,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
     </c:when>
 
     <c:when test="${empty param.id_prenotazione}">
-        <jsp:forward page="lista_visite.jsp"/>
+        <jsp:forward page="lista_prenotazioni.jsp"/>
     </c:when>
 
     <c:otherwise>
@@ -26,7 +26,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
             FROM Prenotazioni
             WHERE ID_prenotazione = ?
             AND ID_mn = ?
-            AND ID_stato = 7
+            AND ID_stato = 15
 
             <sql:param value="${param.id_prenotazione}"/>
             <sql:param value="${user.ID}"/>
@@ -36,6 +36,16 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
             SELECT ID_visita
             FROM Visite
             WHERE ID_prenotazione = ?
+            AND ID_stato = 7
+
+            <sql:param value="${param.id_prenotazione}"/>
+        </sql:query>
+
+        <sql:query var="rset_referto">
+            SELECT ID_visita
+            FROM Visite
+            WHERE ID_prenotazione = ?
+            AND ID_stato = 8
 
             <sql:param value="${param.id_prenotazione}"/>
         </sql:query>
@@ -44,74 +54,53 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
 
             <c:when test="${rset_prenotazione.rowCount == 0}">
                 <h3>Prenotazione non valida</h3>
-                <a href="lista_visite.jsp">Torna alla lista visite</a>
+                <a href="lista_prenotazioni.jsp">Torna alle prenotazioni</a>
             </c:when>
 
-            <c:when test="${rset_visita.rowCount != 0}">
+            <c:when test="${rset_referto.rowCount != 0}">
                 <h3>Il referto per questa visita esiste gia'</h3>
                 <a href="v_referto.jsp?id_prenotazione=${param.id_prenotazione}">
                     Visualizza referto
                 </a>
             </c:when>
 
+            <c:when test="${rset_visita.rowCount == 0}">
+                <h3>La visita non risulta pronta per la compilazione del referto</h3>
+                <a href="lista_prenotazioni.jsp">Torna alle prenotazioni</a>
+            </c:when>
+
             <c:otherwise>
 
-                <sql:update>
+                <sql:update var="visita_aggiornata">
+                    UPDATE Visite V
+                    JOIN Prenotazioni P ON P.ID_prenotazione = V.ID_prenotazione
+                    SET V.ID_stato = 8,
+                        V.Altezza = ?,
+                        V.Peso = ?,
+                        V.Apporto_calorico = ?,
+                        V.Grassi = ?,
+                        V.note = ?,
+                        V.Circonferenza_vita = NULLIF(?, ''),
+                        V.Anamnesi_prossima = NULLIF(?, ''),
+                        V.Anamnesi_alimentare = NULLIF(?, ''),
+                        V.Valutazione_esami_recenti = NULLIF(?, ''),
+                        V.Diagnosi = NULLIF(?, ''),
+                        V.Obiettivi = NULLIF(?, ''),
+                        V.Metabolismo_basale = NULLIF(?, ''),
+                        V.Proteine = NULLIF(?, ''),
+                        V.Carboidrati = NULLIF(?, ''),
+                        V.Idratazione = NULLIF(?, ''),
+                        V.Schema_alimentare = NULLIF(?, ''),
+                        V.Percentuale_Colazione = NULLIF(?, ''),
+                        V.Percentuale_Pranzo = NULLIF(?, ''),
+                        V.Percentuale_Cena = NULLIF(?, ''),
+                        V.Fabbisogno_energetico = NULLIF(?, ''),
+                        V.Data_firma = dateTime_oggi
+                    WHERE V.ID_prenotazione = ?
+                    AND P.ID_mn = ?
+                    AND P.ID_stato = 15
+                    AND V.ID_stato = 7
 
-                    INSERT INTO Visite
-                    (
-                        ID_prenotazione,
-                        ID_stato,
-                        Altezza,
-                        Peso,
-                        Apporto_calorico,
-                        Grassi,
-                        note,
-                        Circonferenza_vita,
-                        Anamnesi_prossima,
-                        Anamnesi_alimentare,
-                        Valutazione_esami_recenti,
-                        Diagnosi,
-                        Obiettivi,
-                        Metabolismo_basale,
-                        Proteine,
-                        Carboidrati,
-                        Idratazione,
-                        Schema_alimentare,
-                        Percentuale_Colazione,
-                        Percentuale_Pranzo,
-                        Percentuale_Cena,
-                        Fabbisogno_energetico,
-                        Data_firma
-                    )
-                    VALUES
-                    (
-                        ?,
-                        11,
-                        ?,
-                        ?,
-                        ?,
-                        ?,
-                        ?,
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        NULLIF(?, ''),
-                        dateTime_oggi
-                    )
-
-                    <sql:param value="${param.id_prenotazione}"/>
                     <sql:param value="${param.altezza}"/>
                     <sql:param value="${param.peso}"/>
                     <sql:param value="${param.apporto_calorico}"/>
@@ -132,24 +121,24 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
                     <sql:param value="${param.percentuale_pranzo}"/>
                     <sql:param value="${param.percentuale_cena}"/>
                     <sql:param value="${param.fabbisogno_energetico}"/>
-
-                </sql:update>
-
-                <sql:update>
-                    UPDATE Prenotazioni
-                    SET ID_stato = 8
-                    WHERE ID_prenotazione = ?
-                    AND ID_mn = ?
-                    AND ID_stato = 7
-
                     <sql:param value="${param.id_prenotazione}"/>
                     <sql:param value="${user.ID}"/>
                 </sql:update>
 
-                <jsp:forward page="dettaglio_prenotazione.jsp">
-                    <jsp:param name="id_prenotazione" 
-                               value="${param.id_prenotazione}"/>
-                </jsp:forward>
+                <c:choose>
+                    <c:when test="${visita_aggiornata == 1}">
+                        <jsp:forward page="dettaglio_prenotazione.jsp">
+                            <jsp:param name="id_prenotazione"
+                                       value="${param.id_prenotazione}"/>
+                        </jsp:forward>
+                    </c:when>
+                    <c:otherwise>
+                        <h3>Non e' stato possibile salvare il referto</h3>
+                        <a href="compila_referto.jsp?id_prenotazione=${param.id_prenotazione}">
+                            Torna al referto
+                        </a>
+                    </c:otherwise>
+                </c:choose>
 
             </c:otherwise>
 

@@ -10,7 +10,7 @@
 
 <c:choose>
 
-    <c:when test="${empty user || (user.Ruolo != 'MN' && user.Ruolo != 'PZ')}">
+    <c:when test="${empty user }">
         <jsp:forward page="login.jsp" />
     </c:when>
 
@@ -25,16 +25,21 @@
             FROM Visite V, Prenotazioni P
 
             WHERE V.ID_prenotazione = P.ID_prenotazione
-            AND P.ID_prenotazione = ?
-            AND P.ID_stato = 8
+            AND (P.ID_prenotazione = ? OR V.ID_visita = ?)
+            AND V.ID_stato = 8
             AND ((? = 'PZ' AND P.ID_pz = ?)
-            OR (? = 'MN' AND P.ID_mn = ?))
+            OR (? = 'MN' AND P.ID_mn = ?)
+            OR ((? = 'MN' OR ? = 'KC' ) AND P.ID_pz = ? ))
 
             <sql:param value="${param.id_prenotazione}" />
+            <sql:param value="${param.id_visita}" />
             <sql:param value="${user.Ruolo}" />
             <sql:param value="${user.ID}" />
             <sql:param value="${user.Ruolo}" />
             <sql:param value="${user.ID}" />
+            <sql:param value="${user.Ruolo}" />
+            <sql:param value="${user.Ruolo}" />
+            <sql:param value="${param.id_pz}"/>
 
         </sql:query>
         <c:set var="dati_ref" value="${rset_referto.rows[0]}" />

@@ -19,7 +19,7 @@ import="java.sql.*" %>
     </c:when>
 
     <c:when test="${empty param.id_prenotazione}">
-        <jsp:forward page="lista_visite.jsp"/>
+        <jsp:forward page="lista_prenotazioni.jsp"/>
     </c:when>
 
     <c:otherwise>
@@ -63,6 +63,15 @@ import="java.sql.*" %>
             <sql:param value="${user.Ruolo}"/>
             <sql:param value="${user.ID}"/>
 
+        </sql:query>
+
+        <sql:query var="rset_referto">
+            SELECT ID_visita
+            FROM Visite
+            WHERE ID_prenotazione = ?
+            AND ID_stato = 8
+
+            <sql:param value="${param.id_prenotazione}"/>
         </sql:query>
 
 
@@ -140,7 +149,7 @@ import="java.sql.*" %>
                                             </td>
                                         </c:when>
 
-                                        <c:when test="${rset_prenotazione.rows[0].ID_stato == 7}">
+                                        <c:when test="${rset_prenotazione.rows[0].ID_stato == 15 && rset_referto.rowCount == 0}">
                                             <td>
                                                 <form action="compila_referto.jsp" method="get">
                                                     <input type="hidden" name="id_prenotazione"
@@ -163,7 +172,7 @@ import="java.sql.*" %>
                                     </td>
                                 </c:if>
 
-                                <c:if test="${rset_prenotazione.rows[0].ID_stato == 8}">
+                                <c:if test="${rset_referto.rowCount > 0}">
                                     <td>
                                         <form action="v_referto.jsp" method="get">
                                             <input type="hidden" name="id_prenotazione"
@@ -195,7 +204,7 @@ import="java.sql.*" %>
 
                 <br>
 
-                <a href="lista_visite.jsp">Torna all'elenco</a>
+                <a href="lista_prenotazioni.jsp">Torna all'elenco</a>
 
                 <br><br>
 

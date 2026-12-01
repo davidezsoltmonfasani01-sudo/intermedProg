@@ -16,7 +16,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
     </c:when>
 
     <c:when test="${empty param.id_prenotazione}">
-        <jsp:forward page="lista_visite.jsp"/>
+        <jsp:forward page="lista_prenotazioni.jsp"/>
     </c:when>
 
     <c:otherwise>
@@ -27,16 +27,19 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
             WHERE Utenti.ID=ID_pz
             AND ID_prenotazione = ?
             AND ID_mn = ?
-            AND Prenotazioni.ID_stato = 7
+            AND Prenotazioni.ID_stato = 15
 
             <sql:param value="${param.id_prenotazione}"/>
             <sql:param value="${user.ID}"/>
         </sql:query>
 		<c:set var="dati_pren" value="${rset_prenotazione.rows[0]}"/>
-        <sql:query var="rset_visita">
+        
+
+        <sql:query var="rset_referto">
             SELECT ID_visita
             FROM Visite
             WHERE ID_prenotazione = ?
+            AND ID_stato = 8
 
             <sql:param value="${param.id_prenotazione}"/>
         </sql:query>
@@ -57,7 +60,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
         </tbody>
             </c:when>
 
-            <c:when test="${rset_visita.rowCount != 0}">
+            <c:when test="${rset_referto.rowCount == 1}">
           <tbody>
             <tr>
                 <td colspan="2" style="padding: 20px;"> 

@@ -113,7 +113,7 @@ import="java.sql.*" %>
 
            </c:choose>
                     
-           <jsp:forward page="lista_visite.jsp"/>
+           <jsp:forward page="lista_prenotazioni.jsp"/>
            </c:otherwise>
 
           </c:choose>
