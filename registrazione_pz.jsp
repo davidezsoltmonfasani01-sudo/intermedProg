@@ -10,7 +10,6 @@ import="java.sql.*" %>
 
 <%@ include file="layout_top.jspf"    %>
 
-<%@ include file="navbar_nouser.jspf"    %>
 <tr>
             <td align="center" bgcolor="#f1f5f4">
                 <br><br>
