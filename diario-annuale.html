@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diario Alimentare - Panoramica Annuale</title>
+    <style>
+        /* --- STILI BASE DAL TUO FOGLIO DI STILE --- */
+        body {
+            margin: 0;
+            color: #263b38;
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        .submit-btn-small {
+            background-color: #176b63;
+            color: white;
+            border: 0;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .tab-btn {
+            padding: 6px 12px;
+            text-decoration: none;
+            color: #2e6f65;
+            border: 1px solid #c5d8d5;
+            border-radius: 4px;
+            margin: 0 3px;
+            background-color: #ffffff;
+        }
+
+        .tab-btn:hover {
+            background-color: #e2f1ed;
+        }
+
+        .totale-banner {
+            width: 90%;
+            max-width: 1100px;
+            border-collapse: collapse;
+            margin: 28px auto 0 auto;
+        }
+
+        .totale-banner thead th {
+            background-color: #124f49 !important;
+            color: #ffffff !important;
+            text-align: center !important;
+            padding: 10px !important;
+            border-radius: 6px;
+        }
+
+        .totale-banner h2 {
+            margin: 0;
+            font-size: 21px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        /* --- STILI AGGIUNTIVI VISTA ANNUALE --- */
+        .year-wrapper {
+            width: 90%;
+            max-width: 1100px;
+            margin: 24px auto 40px auto;
+        }
+
+        .cal-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            background: #f4f8f7;
+            padding: 12px 16px;
+            border: 1px solid #d1e0dd;
+            border-radius: 8px;
+        }
+
+        .year-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        /* Estensione della tua classe .card */
+        .month-card {
+            padding: 0 !important;
+            overflow: hidden;
+            text-decoration: none;
+            color: #263b38;
+            border: 1px solid #c5d8d5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 1. TITOLETTO BIANCO CON NOME MESE + % COMPLETAMENTO TOTALE */
+        .month-card-top {
+            background-color: #ffffff;
+            padding: 12px 16px;
+            border-bottom: 1px solid #e1ebe9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .month-title-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .month-title-box h3 {
+            margin: 0;
+            color: #124f49;
+            font-size: 17px;
+        }
+
+        .badge-incorso {
+            font-size: 10px;
+            background-color: #e2f1ed;
+            color: #124f49;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .month-total-perc {
+            text-align: right;
+            line-height: 1.1;
+        }
+
+        .month-total-perc strong {
+            display: block;
+            font-size: 18px;
+            color: #176b63;
+        }
+
+        .month-total-perc small {
+            font-size: 11px;
+            color: #64748b;
+        }
+
+        /* 2. CORPO CENTRALE CON BANDE SATURE IMPILATE (SENZA TESTO SOPRA) */
+        .month-card-body {
+            height: 95px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: #e2e8f0;
+        }
+
+        .bg-sat-verde  { background-color: #176b63; } /* Verde petrolio saturo */
+        .bg-sat-giallo { background-color: #eab308; } /* Giallo ambra saturo */
+        .bg-sat-rosso  { background-color: #dc2626; } /* Rosso pieno saturo */
+        .bg-sat-vuoto  { background-color: #cbd5e1; } /* Grigio medio */
+
+        /* 3. LEGGENDINA BIANCA CON SIGNIFICATO + GIORNI + % SULLA STESSA RIGA */
+        .month-card-bottom {
+            background-color: #ffffff;
+            padding: 10px 16px;
+            border-top: 1px solid #e1ebe9;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .legend-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            line-height: 1.3;
+        }
+
+        .legend-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        .legend-val {
+            color: #1e293b;
+            font-weight: bold;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .legend-val span {
+            color: #64748b;
+            font-weight: normal;
+            font-size: 11px;
+        }
+
+        /* Mese futuro */
+        .month-card.futuro {
+            opacity: 0.65;
+            pointer-events: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <table class="totale-banner">
+        <thead>
+            <tr>
+                <th><h2>Panoramica Annuale Aderenza - Mario Rossi</h2></th>
+            </tr>
+        </thead>
+    </table>
+
+    <div class="year-wrapper">
+        
+        <div class="cal-toolbar">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <a href="diario-annuale.html?anno=2025" class="tab-btn">&laquo; 2025</a>
+                <h2 style="margin:0; color:#124f49;">Anno 2026</h2>
+                <a href="diario-annuale.html?anno=2027" class="tab-btn">2027 &raquo;</a>
+            </div>
+
+            <a href="diario-mensile.html" class="submit-btn-small" style="text-decoration:none; padding: 8px 14px; font-size: 13px;">
+                Torna al Mese Corrente
+            </a>
+        </div>
+
+        <div class="year-grid">
+
+            <!-- GENNAIO -->
+            <a href="diario-mensile.html?mese=1&anno=2026" class="card month-card">
+                <div class="month-card-top">
+                    <div class="month-title-box">
+                        <h3>Gennaio</h3>
+                    </div>
+                    <div class="month-total-perc">
+                        <strong>93%</strong>
+                        <small>29/31 gg</small>
+                    </div>
+                </div>
+
+                <div class="month-card-body">
+                    <div class="bg-sat-verde"  style="height: 71%;"></div>
+                    <div class="bg-sat-giallo" style="height: 16%;"></div>
+                    <div class="bg-sat-rosso"  style="height: 6%;"></div>
+                    <div class="bg-sat-vuoto"  style="height: 7%;"></div>
+                </div>
+
+                <div class="month-card-bottom">
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#176b63;"></i> In target (&le;5%)</span>
+                        <span class="legend-val">22 gg <span>(71%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#eab308;"></i> Discreto (5-10%)</span>
+                        <span class="legend-val">5 gg <span>(16%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#dc2626;"></i> Fuori (&gt;10%)</span>
+                        <span class="legend-val">2 gg <span>(6%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#cbd5e1;"></i> Non compilato</span>
+                        <span class="legend-val">2 gg <span>(7%)</span></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- FEBBRAIO -->
+            <a href="diario-mensile.html?mese=2&anno=2026" class="card month-card">
+                <div class="month-card-top">
+                    <div class="month-title-box">
+                        <h3>Febbraio</h3>
+                    </div>
+                    <div class="month-total-perc">
+                        <strong>71%</strong>
+                        <small>20/28 gg</small>
+                    </div>
+                </div>
+
+                <div class="month-card-body">
+                    <div class="bg-sat-verde"  style="height: 36%;"></div>
+                    <div class="bg-sat-giallo" style="height: 14%;"></div>
+                    <div class="bg-sat-rosso"  style="height: 21%;"></div>
+                    <div class="bg-sat-vuoto"  style="height: 29%;"></div>
+                </div>
+
+                <div class="month-card-bottom">
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#176b63;"></i> In target (&le;5%)</span>
+                        <span class="legend-val">10 gg <span>(36%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#eab308;"></i> Discreto (5-10%)</span>
+                        <span class="legend-val">4 gg <span>(14%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#dc2626;"></i> Fuori (&gt;10%)</span>
+                        <span class="legend-val">6 gg <span>(21%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#cbd5e1;"></i> Non compilato</span>
+                        <span class="legend-val">8 gg <span>(29%)</span></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- DICEMBRE (In corso) -->
+            <a href="diario-mensile.html?mese=12&anno=2026" class="card month-card" style="border: 2px solid #176b63;">
+                <div class="month-card-top">
+                    <div class="month-title-box">
+                        <h3>Dicembre</h3>
+                        <span class="badge-incorso">In corso</span>
+                    </div>
+                    <div class="month-total-perc">
+                        <strong>100%</strong>
+                        <small>5/5 gg</small>
+                    </div>
+                </div>
+
+                <div class="month-card-body">
+                    <div class="bg-sat-verde"  style="height: 60%;"></div>
+                    <div class="bg-sat-giallo" style="height: 20%;"></div>
+                    <div class="bg-sat-rosso"  style="height: 20%;"></div>
+                    <div class="bg-sat-vuoto"  style="height: 0%;"></div>
+                </div>
+
+                <div class="month-card-bottom">
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#176b63;"></i> In target (&le;5%)</span>
+                        <span class="legend-val">3 gg <span>(60%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#eab308;"></i> Discreto (5-10%)</span>
+                        <span class="legend-val">1 gg <span>(20%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#dc2626;"></i> Fuori (&gt;10%)</span>
+                        <span class="legend-val">1 gg <span>(20%)</span></span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#cbd5e1;"></i> Non compilato</span>
+                        <span class="legend-val">0 gg <span>(0%)</span></span>
+                    </div>
+                </div>
+            </a>
+
+            <!-- MESE FUTURO -->
+            <div class="card month-card futuro">
+                <div class="month-card-top">
+                    <div class="month-title-box">
+                        <h3>Gennaio 2027</h3>
+                    </div>
+                    <div class="month-total-perc">
+                        <strong style="color:#94a3b8;">--</strong>
+                        <small>0/0 gg</small>
+                    </div>
+                </div>
+
+                <div class="month-card-body">
+                    <div class="bg-sat-vuoto" style="height: 100%;"></div>
+                </div>
+
+                <div class="month-card-bottom">
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#176b63;"></i> In target (&le;5%)</span>
+                        <span class="legend-val">--</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#eab308;"></i> Discreto (5-10%)</span>
+                        <span class="legend-val">--</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#dc2626;"></i> Fuori (&gt;10%)</span>
+                        <span class="legend-val">--</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="legend-label"><i class="dot" style="background:#cbd5e1;"></i> Non compilato</span>
+                        <span class="legend-val">--</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</body>
+</html>
