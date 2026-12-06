@@ -182,14 +182,19 @@
                 <c:set var="totale_Carboidrati" value="0" />
                 <c:set var="totale_Liquidi" value="0" />
 
-                <c:forTokens items="Colazione,Pranzo,Cena,Fuori pasto" delims="," var="pasto">
-                    <c:set var="pasto_simbolo" value="${fn:substring(pasto, 0, 2)}"/>
+                <sql:query var="lista_pasti">
+                    SELECT * FROM Tipi_pasti ORDER BY ID_tipo_pasto ASC
+                </sql:query>
+
+                <c:forEach var="tp" items="${lista_pasti.rows}">
+                    <c:set var="pasto" value="${tp.Nome_pasto}"/>
+                    <c:set var="id_pasto" value="${tp.ID_tipo_pasto}"/>
                     <table class="header-table pasto-banner">
                         <thead>
                             <tr>
                                 <c:if test="${user.ruolo == 'PZ'}">
                                     <th class="col-azione-pasto">
-                                        <a href="lista_alimenti.jsp?pasto=${pasto}&id_pagina=${d_info.id_pagina}">
+                                        <a href="lista_alimenti.jsp?id_tipo_pasto=${id_pasto}&id_pagina=${d_info.id_pagina}">
                                             <img class="img-btn-small" src="add.svg" title="Aggiungi Porzione" alt="Aggiungi Porzione">
                                         </a>
                                     </th>
@@ -204,10 +209,10 @@
                     <sql:query var="composizione_pasto">
                         SELECT por.ID_porzione, por.Quantita, al.*
                         FROM Porzioni por
-                        INNER JOIN Alimenti al on al.id = por.ID_alimento
-                        WHERE por.ID_Pagina = ? AND por.Tipo_pasto = ?
+                        INNER JOIN Alimenti al ON al.id = por.ID_alimento
+                        WHERE por.ID_Pagina = ? AND por.ID_tipo_pasto = ?
                         <sql:param value="${d_info.ID_pagina}"/>
-                        <sql:param value="${pasto_simbolo}"/>
+                        <sql:param value="${id_pasto}"/>
                     </sql:query>
 
                     <c:set var="totale_Quantita_p" value="0" />
@@ -265,7 +270,7 @@
                                         <td class="text-center">
                                             <c:choose>
                                                 <c:when test="${porzione.Liquido == true}">
-                                                    <c:set var="Liquidi_p" value="${porzione.quantita /100}"/>
+                                                    <c:set var="Liquidi_p" value="${porzione.quantita}"/>
                                                     <c:set var="totale_Liquidi_p" value="${totale_Liquidi_p + Liquidi_p}"/>
                                                     <fmt:formatNumber value="${Liquidi_p}" maxFractionDigits="1" groupingUsed="false" />
                                                 </c:when>
@@ -290,7 +295,7 @@
                             <td class="text-center"><strong><fmt:formatNumber value="${totale_Carboidrati_p}" maxFractionDigits="1" groupingUsed="false" /></strong></td>
                             <td class="text-center"><strong><fmt:formatNumber value="${totale_Liquidi_p}" maxFractionDigits="1" groupingUsed="false" /></strong></td>
                         </tr>
-                        <c:if test="${pasto_simbolo != 'Fu'}">
+                        <c:if test="${id_pasto != 4}">
                             <c:set var="percentuale" value="percentuale_${pasto}" />
                             <tr class="consigliato_d">
                                 <td colspan="2">${pasto} consigliato</td>
@@ -308,7 +313,7 @@
                                     <fmt:formatNumber value="${d_visita.Carboidrati * d_visita[percentuale] / 100}" maxFractionDigits="1" groupingUsed="false" />
                                 </td>
                                 <td class="text-center">
-                                    <fmt:formatNumber value="${d_visita.Idratazione * d_visita[percentuale] / 100}" maxFractionDigits="1" groupingUsed="false" />
+                                    <fmt:formatNumber value="${d_visita.Idratazione * d_visita[percentuale]/ 100}" maxFractionDigits="1" groupingUsed="false" />
                                 </td>
                             </tr>
                         </c:if>
@@ -320,7 +325,7 @@
                     <c:set var="totale_Grassi" value="${totale_Grassi + totale_Grassi_p}" />
                     <c:set var="totale_Carboidrati" value="${totale_Carboidrati + totale_Carboidrati_p}" />
                     <c:set var="totale_Liquidi" value="${totale_Liquidi + totale_Liquidi_p}" />
-                </c:forTokens>
+                </c:forEach>
 
                 <table class="header-table totale-banner">
                     <thead>

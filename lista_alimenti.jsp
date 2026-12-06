@@ -14,9 +14,10 @@
     </c:when>
 
     <c:otherwise>
-        <c:if test="${empty param.pasto || empty param.id_pagina}">
+        <c:if test="${empty param.id_tipo_pasto || empty param.id_pagina}">
             <jsp:forward page="pagina_diario.jsp"/>
         </c:if>
+
         <c:choose>
             <c:when test="${param.ordina == 'energia' || param.ordina == 'proteine' || param.ordina == 'lipidi' || param.ordina == 'glucidi' || param.ordina == 'liquido' || param.ordina == 'alimento'}">
                 <c:set var="colonnaOrdine" value="${param.ordina}" />
@@ -56,7 +57,7 @@
                 <br>
 
                 <form action="lista_alimenti.jsp" method="get" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                    <input type="hidden" id="pasto" name="pasto" value="${param.pasto}">
+                    <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
                     <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
 
                     <input type="text"
@@ -84,7 +85,7 @@
                         <img src="${versoOrdine == 'ASC' ? 'up.svg' : 'down.svg'}" alt="Ordina">
                     </button>
 
-                    <a href="lista_alimenti.jsp?pasto=${param.pasto}&id_pagina=${param.id_pagina}" class="submit-btn-small">lista di default</a>
+                    <a href="lista_alimenti.jsp?id_tipo_pasto=${param.id_tipo_pasto}&id_pagina=${param.id_pagina}" class="submit-btn-small">lista di default</a>
                 </form>
 
 
@@ -112,7 +113,7 @@
                                     <td>${alimento.glucidi}</td>
                                     <td class="text-center">${alimento.liquido ? 'SI' : 'NO'}</td>
                                     <td class="text-center">
-                                        <a href="compilazione_porzione.jsp?pasto=${param.pasto}&id_pagina=${param.id_pagina}&id_alimento=${alimento.id}">
+                                        <a href="compilazione_porzione.jsp?id_tipo_pasto=${param.id_tipo_pasto}&id_pagina=${param.id_pagina}&id_alimento=${alimento.id}">
                                             <img src="GoTo.svg" alt="Vai" class="img-btn">
                                         </a>
                                     </td>

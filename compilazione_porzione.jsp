@@ -14,9 +14,15 @@
     </c:when>
 
     <c:otherwise>
-        <c:if test="${empty param.pasto || empty param.id_pagina || empty param.id_alimento}">
+        <c:if test="${empty param.id_tipo_pasto || empty param.id_pagina || empty param.id_alimento}">
             <jsp:forward page="pagina_diario.jsp"/>
         </c:if>
+
+        <sql:query var="info_pasto">
+            SELECT Nome_pasto FROM Tipi_pasti WHERE ID_tipo_pasto = ?
+            <sql:param value="${param.id_tipo_pasto}"/>
+        </sql:query>
+
 
         <sql:query var="data_pagina">
             SELECT p.Data_pagina
@@ -64,7 +70,8 @@
             <td align="center">
 
                 <h1>Inserimento porzione</h1>
-                <h4>${param.pasto} del <fmt:formatDate value="${page_date}" pattern="dd/MM/yyyy" /></h4>
+                <h4>${info_pasto.rows[0].Nome_pasto} del <fmt:formatDate value="${page_date}" pattern="dd/MM/yyyy" /></h4>
+
 
                 <br>
                 <h3>${alimento.alimento}</h3>
@@ -119,7 +126,7 @@
                         <tr>
                             <td colspan="4" class="text-center">
                                 <form action="compilazione_porzione.jsp" method="GET" style="margin: 8px 0;">
-                                    <input type="hidden" id="pasto" name="pasto" value="${param.pasto}">
+                                    <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
                                     <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
                                     <input type="hidden" id="id_alimento" name="id_alimento" value="${param.id_alimento}">
                                     <label>
@@ -162,7 +169,7 @@
                             <td colspan="4" class="text-center">
                                 <form action="a_pagina_diario.jsp" method="POST" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; margin: 8px 0;">
                                     <input type="hidden" id="action" name="action" value="insert_porzione">
-                                    <input type="hidden" id="pasto" name="pasto" value="${param.pasto}">
+                                    <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
                                     <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
                                     <input type="hidden" id="id_alimento" name="id_alimento" value="${param.id_alimento}">
                                     <input type="hidden" id="quantita" name="quantita" value="${qta}">
