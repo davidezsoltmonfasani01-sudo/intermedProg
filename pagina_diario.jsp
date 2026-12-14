@@ -4,7 +4,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
-<%@ include file="layout_top.jspf" %>
+
 <c:if test="${empty user}">
     <jsp:forward page="login.jsp"/>
 </c:if>

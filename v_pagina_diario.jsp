@@ -41,12 +41,11 @@
     <c:when  test="${user.ruolo == 'MN'}">
         <%-- da aggiungere altri controlli per determinare se il medico può visualizzare le info del paziente --%>
 
-        <%@ include file="navbar_mn.jspf" %>
         <%@ include file="pagina_diario_contenuto.jspf" %>
     </c:when>
     <c:when  test="${user.ruolo == 'MN'}">
         <%-- da aggiungere altri controlli per determinare se il kc può visualizzare le info del paziente --%>
-        <%@ include file="navbar_kc.jspf" %>
+
         <%@ include file="pagina_diario_contenuto.jspf" %>
     </c:when>
     <c:otherwise>

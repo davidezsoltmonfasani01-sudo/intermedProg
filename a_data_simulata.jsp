@@ -9,11 +9,10 @@ import="java.sql.*" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags"      prefix="upload" %>
 <c:choose>
     <c:when test="${not empty param.dateTime_oggi}">
-        <fmt:parseDate value="${param.dateTime_oggi}" pattern="yyyy-MM-dd'T'HH:mm" var="dataTemp" />
-        <fmt:formatDate value="${dataTemp}" pattern="yyyy-MM-dd HH:mm:ss" var="dateTime_oggi" scope="session" />
+        <fmt:parseDate value="${param.dateTime_oggi}" pattern="yyyy-MM-dd'T'HH:mm" var="dateTime_oggi" scope="session" />
         <jsp:forward page="data_simulata.jsp">
             <jsp:param name="d_msg" value="Data Aggiornata con successo"/>
-        </jsp:forward >
+        </jsp:forward>
     </c:when>
     <c:otherwise>
         <jsp:forward page="data_simulata.jsp">
