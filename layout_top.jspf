@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ambulatorio Dietologia L'Ultima Cena</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+      <%@ include file="A_style.jspf" %>
+    </style>
   </head>
 
   <body bgcolor="#f1f5f4">

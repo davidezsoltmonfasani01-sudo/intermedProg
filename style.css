@@ -533,7 +533,6 @@ table.maxwidth {
     border-right: 1px solid #96c7bc !important;
 }
 
-/*PAGINA ANNOTAZIONI*/
 .chat-table {
     width: 90%;
     max-width: 800px;
@@ -723,4 +722,26 @@ table.maxwidth {
 .tabella-diario-fissa table {
     width: 100% !important;
     table-layout: fixed !important;
+}
+
+.scrollable-table tbody tr.riga-terminata,
+.big-scrollable-table tbody tr.riga-terminata {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.scrollable-table tbody tr.riga-terminata:hover,
+.big-scrollable-table tbody tr.riga-terminata:hover {
+    background-color: #f1b0b7;
+}
+
+.scrollable-table tbody tr.riga-attiva,
+.big-scrollable-table tbody tr.riga-attiva {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.scrollable-table tbody tr.riga-attiva:hover,
+.big-scrollable-table tbody tr.riga-attiva:hover {
+    background-color: #b1dfbb;
 }
