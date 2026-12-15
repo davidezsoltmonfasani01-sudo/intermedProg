@@ -72,7 +72,7 @@ import="java.sql.*" %>
                 <c:if test="${user.Ruolo == 'MN' || user.Ruolo == 'KC'}">
                   <h4>${rset_visite.rows[0].nome_paziente} ${rset_visite.rows[0].cognome_paziente}</h4>
                 </c:if>
-                
+                <div class="scrollable-table">
                 <table border="1" cellpadding="10">
                   <tr>
                     <th>Data Visita</th>
@@ -92,7 +92,8 @@ import="java.sql.*" %>
                       <td>
                         <c:choose>
                           <c:when test="${visita.ID_stato == 8}">
-                            <a href="v_referto.jsp?id_visita=${visita.ID_visita}&amp;id_pz=${visita.ID_pz}">Visualizza referto</a>
+                            <a href="v_referto.jsp?id_visita=${visita.ID_visita}&amp;id_pz=${visita.ID_pz}">
+                            <img class="img-btn" src="file.svg"  title="Visualizza Referto" alt="Visualizza"></a>
                           </c:when>
                           <c:otherwise>Referto non disponibile</c:otherwise>
                         </c:choose>
@@ -100,10 +101,11 @@ import="java.sql.*" %>
                     </tr>
                   </c:forEach>
                 </table>
+                </div>
               </c:when>
               
               <c:otherwise>
-                <p>Non sono presenti prenotazioni</p>
+                <p>Non sono presenti visite</p>
               </c:otherwise>
             </c:choose>
           <br><br>

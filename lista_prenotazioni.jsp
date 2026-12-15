@@ -8,15 +8,15 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags"      prefix="upload" %>
   
-<%@ include file="layout_top.jspf" %>
+
   
 <c:choose>
- <c:when test="${empty user || (user.Ruolo != 'PZ' && user.Ruolo != 'MN')}">
-   <jsp:forward page="login.jsp"/>
+ <c:when test="${empty user || ( (user.Ruolo != 'PZ' || user.ID_stato != 2) && user.Ruolo != 'MN' )}">
+   <jsp:forward page="dispatch_home.jsp"/>
   </c:when>
   
   <c:otherwise>
-    
+<%@ include file="layout_top.jspf" %>  
 
 
 <sql:query var="rset_visite">
@@ -59,6 +59,7 @@ import="java.sql.*" %>
     <sql:param value="${user.ID}"/>
 </sql:query>
         <tr>
+          
           <td align="center" bgcolor="#f1f5f4">
             
             <br><br>
@@ -67,7 +68,7 @@ import="java.sql.*" %>
             
             <c:choose>
               <c:when test="${rset_visite.rowCount > 0}">
-                
+                <div class="big-scrollable-table">
                 <table border="1" cellpadding="10">
                   <tr>
                     <th>Data Prenotazione</th>
@@ -80,7 +81,15 @@ import="java.sql.*" %>
                   
                   <c:forEach var="visita" items="${rset_visite.rows}">
                     
-                    <tr>
+                    <c:set var="classeRiga" value="" />
+                      <c:if test="${visita.Stato == 'Prenotazione cancellata' || visita.Stato == 'Prenotazione rifiutata'}">
+                          <c:set var="classeRiga" value="riga-terminata" />
+                      </c:if>
+                      <c:if test="${visita.Stato == 'Prenotazione completata'}">
+                          <c:set var="classeRiga" value="riga-attiva" />
+                      </c:if>
+
+                      <tr class="${classeRiga}">
                       <td>${visita.Data_prenotazione}</td>
                       <td>${visita.Data_visita}</td>
                       <td>${visita.nome_paziente}
@@ -92,12 +101,13 @@ import="java.sql.*" %>
                       <td>${visita.Stato}</td>
                       <td> 
                         <a href="dettaglio_prenotazione.jsp?id_prenotazione=${visita.ID_prenotazione}">
-                            Visualizza
+                            <img src="GoTo.svg" alt="Vai" height="40" width="50">
                         </a>
                       </td>
                     </tr>
                   </c:forEach>
                 </table>
+                </div>
               </c:when>
               
               <c:otherwise>

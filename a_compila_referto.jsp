@@ -95,7 +95,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
                         V.Percentuale_Pranzo = NULLIF(?, ''),
                         V.Percentuale_Cena = NULLIF(?, ''),
                         V.Fabbisogno_energetico = NULLIF(?, ''),
-                        V.Data_firma = dateTime_oggi
+                        V.Data_firma = ?
                     WHERE V.ID_prenotazione = ?
                     AND P.ID_mn = ?
                     AND P.ID_stato = 15
@@ -121,6 +121,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
                     <sql:param value="${param.percentuale_pranzo}"/>
                     <sql:param value="${param.percentuale_cena}"/>
                     <sql:param value="${param.fabbisogno_energetico}"/>
+                    <sql:param value="${dateTime_oggi}"/>
                     <sql:param value="${param.id_prenotazione}"/>
                     <sql:param value="${user.ID}"/>
                 </sql:update>

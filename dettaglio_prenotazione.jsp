@@ -10,11 +10,11 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
 
-    <c:when test="${empty user || (user.Ruolo != 'PZ' && user.Ruolo != 'MN')}">
+    <c:when test="${empty user || ( (user.Ruolo != 'PZ' || user.ID_stato != 2) && user.Ruolo != 'MN' )}">
         <jsp:forward page="login.jsp"/>
     </c:when>
 
@@ -23,7 +23,7 @@ import="java.sql.*" %>
     </c:when>
 
     <c:otherwise>
-
+	<%@ include file="layout_top.jspf" %>
 
 
         <sql:query var="rset_prenotazione">

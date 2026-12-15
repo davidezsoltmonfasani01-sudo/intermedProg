@@ -7,12 +7,12 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
 
     <c:when test="${empty user || user.Ruolo != 'MN'}">
-        <jsp:forward page="login.jsp"/>
+        <jsp:forward page="dispatch_home.jsp"/>
     </c:when>
 
     <c:when test="${empty param.id_prenotazione}">
@@ -21,6 +21,8 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
 
     <c:otherwise>
 
+      <%@ include file="layout_top.jspf" %>
+  
         <sql:query var="rset_prenotazione">
             SELECT ID_prenotazione, Data_visita, Nome, Cognome, CF, Data_Nascita
             FROM Prenotazioni, Utenti
