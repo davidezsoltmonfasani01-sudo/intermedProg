@@ -10,6 +10,21 @@ import="java.sql.*" %>
 
 
 <c:choose>
+    <c:when test="${param.action == 'create_page' && not empty param.id_pz  && not empty param.page_date && not empty param.id_visita}">
+        
+        <sql:update>
+            INSERT INTO Pagine_Diario (ID_pz, ID_visita, Data_pagina, ID_stato)
+            VALUES (?, ?, ?, 14)
+            <sql:param value="${param.id_pz}" />
+            <sql:param value="${param.id_visita}" />
+            <sql:param value="${param.page_date}" />
+        </sql:update>
+        <c:redirect url="diario_pagina.jsp">
+            <c:param name="page_date" value="${param.page_date}" />
+        </c:redirect>
+    </c:when>
+
+
     <c:when test="${param.action == 'set_weight'}">
 
     </c:when>

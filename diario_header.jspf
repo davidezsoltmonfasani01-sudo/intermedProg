@@ -1,0 +1,15 @@
+<%@ include file="layout_top.jspf" %>
+<tr valign="top">
+    <td align="center">
+        <h1>
+            Diario Alimentare di ${PZ.nome} ${PZ.cognome} del:
+            <fmt:formatDate value="${page_date}" pattern="dd MMMM yyyy"/>
+        </h1>
+        <form action="diario_pagina.jsp" method="GET">
+            <fmt:formatDate value="${dateTime_oggi}" pattern="yyyy-MM-dd" var="max_date" />
+            <input type="date" id="page_date" name="page_date" max="${max_date}" required>
+            <c:if test="${not empty param.id_paziente}">
+                <input type="hidden" name="id_paziente" value="${param.id_paziente}">
+            </c:if>
+            <input type="submit" value="Vai alla data" class="submit-btn">
+        </form>
