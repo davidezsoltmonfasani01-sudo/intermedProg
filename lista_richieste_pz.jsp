@@ -8,16 +8,16 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
     <c:when test="${empty user|| user.Ruolo != 'DS'}">
-        <jsp:forward page="login.jsp"/>
+        <jsp:forward page="dispatch_home.jsp"/>
     </c:when>
 
     <c:otherwise>
+<%@ include file="layout_top.jspf" %>
 
-        <%@ include file="navbar_ds.jspf" %>
 
         <sql:query var="rset_richieste">
             SELECT ID, CF, Cognome, Nome, Data_Nascita, Username

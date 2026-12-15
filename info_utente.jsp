@@ -1,4 +1,3 @@
-```jsp
 <%@ page session="true"
 language="java"
 contentType="text/html; charset=UTF-8"
@@ -10,29 +9,25 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
-
-    <c:when test="${empty user || user.Ruolo != 'DS'}">
-        <jsp:forward page="login.jsp"/>
+    <c:when test="${user.Ruolo != 'DS' }">
+        <jsp:forward page="dispatch_home.jsp"/>
     </c:when>
-
     <c:when test="${empty param.id_utente}">
         <jsp:forward page="lista_utenti.jsp"/>
     </c:when>
 
     <c:otherwise>
+	<%@ include file="layout_top.jspf" %>
 
-        <%@ include file="navbar_user.jspf" %>
 
         <sql:query var="rset_utente">
-            SELECT U.ID, U.CF, U.Cognome, U.Nome, U.Data_Nascita,
-                   U.Username, U.Ruolo, U.ID_stato, S.Stato
-            FROM Utenti U, Stati S
-            WHERE U.ID_stato = S.ID_status
-              AND U.ID = ?
-
+            SELECT Utenti.ID, CF, Cognome, Nome, Data_Nascita, Ruolo, Username, Stati.Stato
+            FROM Utenti , Stati
+            WHERE Utenti.ID_stato = Stati.ID_stato
+            AND Utenti.ID = ?
             <sql:param value="${param.id_utente}"/>
         </sql:query>
 
@@ -41,71 +36,182 @@ import="java.sql.*" %>
 
                 <br><br>
 
-                <h2>Informazioni utente</h2>
-
-                <br>
-
                 <c:choose>
 
                     <c:when test="${rset_utente.rowCount == 1}">
+                        <c:set var="utente" value="${rset_utente.rows[0]}"/>
 
-                        <table border="1" align="center" cellpadding="8">
-
-                            <tr>
-                                <th>Codice fiscale</th>
-                                <td>${rset_utente.rows[0].CF}</td>
+                        
+                        <table width="650" border="0" cellpadding="0" cellspacing="0" bgcolor="#ffffff">
+                            
+                            
+                            <tr bgcolor="#2e6f65">
+                                <td align="center">
+                                    <br>
+                                    <span style="color: white;" ><h3>${utente.Nome} ${utente.Cognome}</h3></span>
+                                    <span style="color:#d1e5e1;"><i><c:choose>
+                                  <c:when test="${utente.Ruolo == 'PZ'}">
+                                    Paziente
+                                  </c:when>
+                                  <c:when test="${utente.Ruolo == 'DS'}">
+                                    Direzione Sanitaria
+                                  </c:when>
+                                  <c:when test="${utente.Ruolo == 'KC'}">
+                                    Kitchen Coach
+                                  </c:when>
+                                  <c:when test="${utente.Ruolo == 'MN'}">
+                                    Medico Nutrizionista
+                                  </c:when>
+                                </c:choose></i></span>
+                                    <br><br>
+                                </td>
                             </tr>
 
+                            
                             <tr>
-                                <th>Cognome</th>
-                                <td>${rset_utente.rows[0].Cognome}</td>
-                            </tr>
+                                <td>
+                                    <table width="100%" border="0" cellpadding="15" cellspacing="0">
+                                        <tr>
+                                            <td>
+                                                
+                                                
+                                                <fieldset>
+                                                    <legend><b><span style="color:#2e6f65;">Dati Anagrafici</span></b></legend>
+                                                    <br>
+                                                    <table width="100%" border="0" cellpadding="6" cellspacing="2">
+                                                        <tr bgcolor="#f8faf9">
+                                                            <td width="45%"><b>Codice Fiscale:</b></td>
+                                                            <td><code>${utente.CF}</code></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Data di Nascita:</b></td>
+                                                            <td>
+                                                                <fmt:formatDate value="${utente.Data_Nascita}" pattern="dd/MM/yyyy"/>
+                                                            </td>
+                                                        </tr>
+                                                        <tr bgcolor="#f8faf9">
+                                                            <td><b>Username:</b></td>
+                                                            <td>
+                                                                ${utente.Username}
+                                                            </td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td><b>Stato Account:</b></td>
+                                                            <td>
+                                                                ${utente.Stato}
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </fieldset>
 
-                            <tr>
-                                <th>Nome</th>
-                                <td>${rset_utente.rows[0].Nome}</td>
-                            </tr>
+                                                <br>
 
-                            <tr>
-                                <th>Data di nascita</th>
-                                <td> ${rset_utente.rows[0].Data_Nascita}</td>
+                                               <c:if test="${utente.Ruolo == 'KC' || utente.Ruolo == 'MN'}">
+                                               <sql:query var="rset_scheda">
+                                                  SELECT Presentazione, data_certificazione, numero_albo
+                                                  FROM Schede_Professionali
+                                                  WHERE ID_utente = ?
+                                                  <sql:param value="${param.id_utente}"/>
+                                                </sql:query>
+                                                 <c:set var="scheda" value="${rset_scheda.rows[0]}"/>
+                                                 
+                                                 
+                                                 
+                                                 <fieldset>
+                                                    <legend><b><span style="color:#2e6f65;">Scheda Professionale</span></b></legend>
+                                                    <table width="100%" border="0" cellpadding="10" cellspacing="0">
+                                                    <tr bgcolor="#f8faf9">
+                                                            <td width="45%"><b>Conseguimento Certificato:</b></td>
+                                                            <td><fmt:formatDate value="${scheda.data_certificazione}" pattern="dd/MM/yyyy"/></td>
+                                                        </tr>
+                                                        
+                                    				 <c:if test="${utente.Ruolo == 'MN'}"> 
+                                                      <tr>  
+                                                       <td><b>Numero Albo:</b></td>
+                                                            <td>
+                                                                ${scheda.numero_albo}
+                                                            </td>
+                                      					 </tr> 
+                                                      </c:if>
+                                                      	
+                                                      <tr>  
+                                                       <td colspan="2" ><b>Messaggio di Presentazione:</b></td>
+                                                            
+                                      					</tr>	
+                                                      	<tr>
+                                                            <td colspan="2" align="center">
+                                                                        ${scheda.Presentazione}
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </fieldset>
+                                              </c:if>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
                             </tr>
-
+                          <tr>
+                            <td align="center">
+                              <br>
+                        <table border="0">
                             <tr>
-                                <th>Username</th>
-                                <td>${rset_utente.rows[0].Username}</td>
-                            </tr>
-
-                            <tr>
-                                <th>Ruolo</th>
-                                <td>${rset_utente.rows[0].Ruolo}</td>
-                            </tr>
-
-                            <tr>
-                                <th>Stato account</th>
-                                <td>${rset_utente.rows[0].Stato}</td>
+                                    <c:choose>
+                                        <c:when test="${utente.Stato == 'Attivo'}">
+                                            <td>
+                                                <form action="a_gestione_utente.jsp" method="post">
+                                                   <input type="hidden" name="id_utente" value="${utente.ID}">
+                                                   <input type="hidden" name="nuovo_stato" value="1">
+                                                   <input type="submit" value="Sospendi Account" class="submit-btn" style="background-color:#e0a800;">
+                                                </form>
+                                            </td>
+                                        </c:when>
+                                      <c:when test="${utente.Stato == 'Sospeso' || utente.Stato == 'Attesa'}">
+                                        <td>
+                                                <form action="a_gestione_utente.jsp" method="post">
+                                                   <input type="hidden" name="id_utente" value="${utente.ID}">
+                                                   <input type="hidden" name="nuovo_stato" value="2">
+                                                   <input type="submit" value="Attiva Account" class="submit-btn" >
+                                                </form>
+                                            </td>
+                                       </c:when>
+                                  </c:choose>
+                                  <td>
+                                                <form action="a_gestione_utente.jsp" method="post"  onsubmit="return confirm('Vuoi eliminare definitivamente questo account?');">
+                                                   <input type="hidden" name="id_utente" value="${utente.ID}">
+                                                   <input type="hidden" name="nuovo_stato" value="3">
+                                                   <input type="submit" value="Elimina Account" class="submit-btn" style="background-color:#8B0000;">
+                                                </form>
+                                            </td>
+                                  </tr>
+                          </table>
+                          	<br>
+                        <p><b>${errmsg}</b></p>
+                        <p><b>${msg}</b></p>
+                            </td>
+                          </tr>
+                        <br>
+                            <tr bgcolor="#e6efed">
+                                <td align="center">
+                                    <br>
+                                    <a href="lista_utenti.jsp">
+                                        <b> Torna alla lista degli utenti</b>
+                                    </a>
+                                    <br><br>
+                                </td>
                             </tr>
 
                         </table>
-
-                        <br><br>
-
-                        <a href="lista_utenti.jsp">
-                            Torna alla lista utenti
-                        </a>
 
                     </c:when>
 
                     <c:otherwise>
 
-                        <p>Utente non trovato.</p>
-
-                        <a href="lista_utenti.jsp">
-                            Torna alla lista utenti
-                        </a>
-
+                      <span style="color:#b03a2e;" ><b>Attenzione: Utente non trovato.</b></span>                 
+                      <br>
+                      <a href="lista_utenti.jsp">
+                        <b> Torna alla lista degli utenti </b> </a>          
                     </c:otherwise>
-
                 </c:choose>
 
                 <br><br>

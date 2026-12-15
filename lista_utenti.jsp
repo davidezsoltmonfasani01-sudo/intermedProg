@@ -1,4 +1,3 @@
-```jsp
 <%@ page session="true"
 language="java"
 contentType="text/html; charset=UTF-8"
@@ -10,32 +9,47 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
 
     <c:when test="${empty user || user.Ruolo != 'DS'}">
-        <jsp:forward page="login.jsp"/>
+        <jsp:forward page="dispatch_home.jsp"/>
     </c:when>
 
     <c:otherwise>
-
-        <%@ include file="navbar_user.jspf" %>
+    <%@ include file="layout_top.jspf" %>
+	<c:choose>
+            <c:when test="${param.Ricerca == 'nome_cognome' ||  param.Ricerca == 'CF' || param.Ricerca == 'username'}">
+                <c:set var="Parametro" value="${param.Ricerca}" />
+            </c:when>
+            <c:otherwise>
+                <c:set var="Parametro" value="nome_cognome" />
+            </c:otherwise>
+        </c:choose>
 
         <sql:query var="rset_utenti">
             SELECT ID, CF, Cognome, Nome, Data_Nascita,
-                   Username, Ruolo, ID_stato
-            FROM Utenti
-            WHERE CF LIKE ?
-               OR Cognome LIKE ?
-               OR Nome LIKE ?
-               OR Username LIKE ?
+                   Username, Ruolo, Utenti.ID_stato, Stati.Stato
+            FROM Utenti, Stati 
+            WHERE Utenti.ID_stato = Stati.ID_stato
+            <c:choose>
+          	
+            <c:when test="${ Parametro == 'nome_cognome'}"> AND (LOWER(Cognome) LIKE LOWER(?) OR LOWER(Nome) LIKE LOWER(?) OR  
+  				LOWER(CONCAT(Nome, ' ', Cognome)) LIKE LOWER(?) )
+              <sql:param value="%${param.cerca}%"/>
+              <sql:param value="%${param.cerca}%"/> 
+              <sql:param value="%${param.cerca}%"/></c:when>
+            
+            <c:when test="${ Parametro == 'CF'}"> AND LOWER(CF) LIKE LOWER(?) <sql:param value="%${param.cerca}%"/></c:when>
+           
+            <c:when test="${ Parametro == 'username'}"> AND LOWER(username) LIKE LOWER(?) <sql:param value="%${param.cerca}%"/></c:when>
+          </c:choose>
+          <c:if test="${not empty param.scelta_ruolo}"> AND Ruolo = ? <sql:param value="${param.scelta_ruolo}"/> </c:if>
             ORDER BY Cognome, Nome
 
-            <sql:param value="%${param.cerca}%"/>
-            <sql:param value="%${param.cerca}%"/>
-            <sql:param value="%${param.cerca}%"/>
-            <sql:param value="%${param.cerca}%"/>
+            
+            
         </sql:query>
 
         <tr>
@@ -55,16 +69,37 @@ import="java.sql.*" %>
                            name="cerca"
                            size="35"
                            placeholder="Cerca per CF, nome, cognome o username"
-                           value="${param.cerca}">
+                           value="${param.cerca}"
+                           onchange="this.form.submit()">
 
-                    <input type="submit" value="Cerca">
+                    <select name="Ricerca" onchange="this.form.submit()">
+                        <option value="nome_cognome" ${Parametro == 'nome_cognome' ? 'selected' : ''}>Nome e/o Cognome</option>
+                      	<option value="username" ${Parametro == 'username' ? 'selected' : ''}>Username</option>
+                      	<option value="CF" ${Parametro == 'CF' ? 'selected' : ''}>Codice Fiscale</option>
+                    </select>
 
-                    <a href="lista_utenti.jsp">Mostra tutti</a>
-
+                    <a href="lista_utenti.jsp" class="submit-btn-small">Mostra tutti</a>
+					<br>
+                  <label>
+                  <input type="radio" name="scelta_ruolo" value="PZ" ${param.scelta_ruolo == 'PZ' ? 'checked' : ''} onchange="this.form.submit()">
+                  Paziente
+                </label>
+                <label>
+                  <input type="radio" name="scelta_ruolo" value="KC" ${param.scelta_ruolo == 'KC' ? 'checked' : ''} onchange="this.form.submit()">
+                  Kitchen Coach
+                </label>
+                  <label>
+                  <input type="radio" name="scelta_ruolo" value="MN" ${param.scelta_ruolo == 'MN' ? 'checked' : ''} onchange="this.form.submit()">
+                  Medico Nutrizionista
+                </label>
+                <label>
+                  <input type="radio" name="scelta_ruolo" value="DS" ${param.scelta_ruolo == 'DS' ? 'checked' : ''} onchange="this.form.submit()">
+                  Direzione Sanitaria
+                </label>
                 </form>
 
                 <br><br>
-
+				<div class="big-scrollable-table">
                 <table border="1" align="center" cellpadding="8">
 
                     <tr bgcolor="#dce8e5">
@@ -91,13 +126,26 @@ import="java.sql.*" %>
 
                             <td>${utente.Username}</td>
 
-                            <td>${utente.Ruolo}</td>
+                            <td><c:choose>
+                                  <c:when test="${utente.Ruolo == 'PZ'}">
+                                    Paziente
+                                  </c:when>
+                                  <c:when test="${utente.Ruolo == 'DS'}">
+                                    Direzione Sanitaria
+                                  </c:when>
+                                  <c:when test="${utente.Ruolo == 'KC'}">
+                                    Kitchen Coach
+                                  </c:when>
+                                  <c:when test="${utente.Ruolo == 'MN'}">
+                                    Medico Nutrizionista
+                                  </c:when>
+                                </c:choose></td>
 
-                            <td>${utente.ID_stato}</td>
+                            <td>${utente.Stato}</td>
 
                             <td>
                                 <a href="info_utente.jsp?id_utente=${utente.ID}">
-                                    Visualizza
+                                    <img src="GoTo.svg" alt="Vai" height="40" width="50">
                                 </a>
                             </td>
                         </tr>
@@ -113,7 +161,7 @@ import="java.sql.*" %>
                     </c:if>
 
                 </table>
-
+              </div>
                 <br><br>
 
             </td>

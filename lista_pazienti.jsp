@@ -9,17 +9,17 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
 
     <c:when test="${empty user || user.Ruolo != 'KC'}">
-        <jsp:forward page="login.jsp"/>
+        <jsp:forward page="dispatch_home.jsp"/>
     </c:when>
 
     <c:otherwise>
-
-        <%@ include file="navbar_kc.jspf" %>
+	<%@ include file="layout_top.jspf" %>
+ 
 
         <sql:query var="rset_pazienti">
             SELECT Utenti.ID, CF, Cognome, Nome, Stati.Stato
@@ -64,7 +64,7 @@ import="java.sql.*" %>
                 </form>
 
                 <br><br>
-				<div class="scrollable-table">
+				<div class="big-scrollable-table">
                 <table border="1" align="center" cellpadding="8">
 
                     <tr bgcolor="#dce8e5">
@@ -76,8 +76,17 @@ import="java.sql.*" %>
                     </tr>
 
                     <c:forEach items="${rset_pazienti.rows}" var="paziente">
+						
+                 <c:set var="classeRiga" value="" />
+<c:if test="${paziente.Stato == 'Associazione terminata'}">
+    <c:set var="classeRiga" value="riga-terminata" />
+</c:if>
+<c:if test="${paziente.Stato == 'Attivo'}">
+    <c:set var="classeRiga" value="riga-attiva" />
+</c:if>
 
-                        <tr>
+<tr class="${classeRiga}">
+
                             <td>${paziente.CF}</td>
 
                             <td>${paziente.Cognome}</td>

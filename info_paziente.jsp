@@ -9,7 +9,7 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
     <c:when test="${empty param.id_paziente}">
@@ -17,7 +17,7 @@ import="java.sql.*" %>
     </c:when>
 
     <c:otherwise>
-
+	<%@ include file="layout_top.jspf" %>
         
         <sql:query var="rset_ass">
             SELECT ID_kc, Data_inizio
@@ -109,12 +109,12 @@ import="java.sql.*" %>
 
                                                 <br>
                                               <div style="text-align: center; width: 100%; margin-top: 15px;">
-    <a href="v_pagina_diario.jsp?id_paziente=${pz.ID}" 
+    <a href="diario_mensile.jsp?id_paziente=${pz.ID}" 
        style="display: inline-block; background-color: #2e6f65; color: white; padding: 10px 18px; text-decoration: none; border-radius: 4px; font-weight: bold; margin: 5px;">
         Diario Alimentare
     </a>
 
-    <a href="v_lista_visite.jsp?id_paziente=${pz.ID}" 
+    <a href="lista_visite.jsp?id_pz=${pz.ID}" 
        style="display: inline-block; background-color: #2e6f65; color: white; padding: 10px 18px; text-decoration: none; border-radius: 4px; font-weight: bold; margin: 5px;">
         Visite con Referti
     </a>
@@ -124,26 +124,16 @@ import="java.sql.*" %>
                                     </table>
                                 </td>
                             </tr>
-                            <tr bgcolor="#e6efed">
-                                <td align="center">
-                                    <br>
-                                    <a href="lista_pazienti.jsp">
-                                        <b> Torna alla lista dei Pazienti</b>
-                                    </a>
-                                    <br><br>
-                                </td>
-                            </tr>
-
                         </table>
 
                     </c:when>
 
                     <c:otherwise>
-
+					
                       <span style="color:#b03a2e;" ><b>Attenzione: Paziente non trovato.</b></span>                 
                       <br>
-                      <a href="lista_associazioni.jsp">
-                        <b> Torna alla lista delle Associazioni</b> </a>          
+                      <a href="lista_pazienti.jsp">
+                        <b> Torna alla lista dei pazienti</b> </a>          
                     </c:otherwise>
                 </c:choose>
 
