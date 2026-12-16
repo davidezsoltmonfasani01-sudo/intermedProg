@@ -9,42 +9,19 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
+    <c:when test="${user.Ruolo != 'PZ' || user.ID_stato != 2}">
+        <jsp:forward page="dispatch_home.jsp"/>
+    </c:when>
     <c:when test="${empty param.ID_kc}">
         <jsp:forward page="lista_schede_professionali_kc.jsp"/>
     </c:when>
 
     <c:otherwise>
+	<%@ include file="layout_top.jspf" %>
 
-        <c:choose>
-        <c:when test="${ user.ID_stato == 2}">
-            <%@ include file="navbar_pz.jspf" %>
-        </c:when>
-        <c:otherwise>
-            <tr>
-                <td colspan="2" bgcolor="#124f49" style="padding: 0;">
-                    <nav class="menu-contenitore" aria-label="Navigazione principale">
-                        <div class="menu-links">
-                            <div class="menu-scrollabile">
-                                <a href="index.jsp">Home</a>
-                                <a href="lista_schede_professionali_mn.jsp">Elenco Medici Nutrizionisti</a>
-                                <a href="lista_schede_professionali_kc.jsp">Elenco Kitchen Coach</a>
-                            </div>
-                            <div>
-                                <a href="logout.jsp"><img  style="width: 45px; height: 45px;"
-                                src="LogOut.svg"
-                                title="logout"
-                                alt="logout"></a>
-                            </div>
-                        </div>
-                    </nav>
-                </td>
-            </tr>
-            </thead>
-        </c:otherwise>
-    </c:choose>
 
         <sql:query var="rset_kc">
             SELECT Utenti.ID, CF, Cognome, Nome, Data_Nascita, Presentazione, data_certificazione

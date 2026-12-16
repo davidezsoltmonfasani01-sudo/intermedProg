@@ -9,16 +9,19 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
-    <c:when test="${empty param.id_associazione}">
+    <c:when test="${user.Ruolo != 'DS'}">
+        <jsp:forward page="dispatch_home.jsp"/>
+    </c:when>
+  
+  	<c:when test="${empty param.id_associazione}">
         <jsp:forward page="lista_associazioni.jsp"/>
     </c:when>
 
     <c:otherwise>
-
-        <%@ include file="navbar_ds.jspf" %>
+	<%@ include file="layout_top.jspf" %>
 
         <sql:query var="rset_pz_associazione">
             SELECT Utenti.ID, CF, Cognome, Nome, data_inizio, data_fine, motivazione, Stati.Stato
@@ -133,10 +136,10 @@ import="java.sql.*" %>
                                                         </tr>
                                                     </table>
                                                     <c:if test="${not empty pz_ass.motivazione}">
-                                                    <table width="100%" border="0" cellpadding="10" cellspacing="0" bgcolor="#e6f0ee">
+                                                    <table width="100%" border="0" cellpadding="10" cellspacing="0">
                                                         <tr>
                                                             <td align="left">
-                                                                <b><span style="color:#2e6f65;">Motivazione</span></b>
+                                                                <b><span style="color:#2e6f65;">Motivazione:</span></b>
                                                                 <br><br>
                                                                 ${pz_ass.motivazione}
                                                             </td>

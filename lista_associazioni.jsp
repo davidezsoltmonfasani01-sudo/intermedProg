@@ -6,19 +6,66 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
+
+ <c:if test="${empty user || user.Ruolo != 'DS'}">
+        <jsp:forward page="dispatch_home.jsp"/>
+    </c:if> 
+  
+  
 <%@ include file="layout_top.jspf" %>
-<%@ include file="navbar_ds.jspf" %>
 
 <sql:query var="associazioni">
-    SELECT Associazioni_KC_PZ.ID_associazione, ID_pz, ID_kc, Stati.Stato
+    SELECT Associazioni_KC_PZ.ID_associazione, ID_pz, ID_kc, Stati.Stato,
+        (SELECT Nome
+         FROM Utenti
+         WHERE ID = ID_pz) AS nome_paziente,
+
+        (SELECT Cognome
+         FROM Utenti
+         WHERE ID = ID_pz) AS cognome_paziente,
+
+        (SELECT Nome
+         FROM Utenti
+         WHERE ID = ID_kc) AS nome_kc,
+
+        (SELECT Cognome
+         FROM Utenti
+         WHERE ID = ID_kc) AS cognome_kc
+
     FROM Associazioni_KC_PZ, Stati
     WHERE Associazioni_KC_PZ.ID_stato = Stati.ID_stato
-    and (ID_pz like ? or ID_kc like ?)
-    ORDER BY Associazioni_KC_PZ.ID_associazione
 
-    <sql:param value="%${param.cerca}%" />
-    <sql:param value="%${param.cerca}%" />
+    <c:if test="${not empty param.stato}">
+        AND Stato = ?
+        <sql:param value="${param.stato}" />
+    </c:if>
+
+    <c:if test="${not empty param.cerca}">
+        <c:set var="filtro" value="%${fn:trim(param.cerca)}%" />
+        HAVING (
+            LOWER(nome_paziente) LIKE LOWER(?) OR
+            LOWER(cognome_paziente) LIKE LOWER(?) OR
+            LOWER(CONCAT(nome_paziente, ' ', cognome_paziente)) LIKE LOWER(?) OR
+            LOWER(CONCAT(cognome_paziente, ' ', nome_paziente)) LIKE LOWER(?) OR
+            LOWER(nome_kc) LIKE LOWER(?) OR
+            LOWER(cognome_kc) LIKE LOWER(?) OR
+            LOWER(CONCAT(nome_kc, ' ', cognome_kc)) LIKE LOWER(?) OR
+            LOWER(CONCAT(cognome_kc, ' ', nome_kc)) LIKE LOWER(?)
+        )
+        <sql:param value="${filtro}" />
+        <sql:param value="${filtro}" />
+        <sql:param value="${filtro}" />
+        <sql:param value="${filtro}" />
+        <sql:param value="${filtro}" />
+        <sql:param value="${filtro}" />
+        <sql:param value="${filtro}" />
+        <sql:param value="${filtro}" />
+    </c:if>
+
+    ORDER BY Associazioni_KC_PZ.ID_associazione DESC
 </sql:query>
+
+
 
 <tr>
     <td align="center" bgcolor="#f1f5f4">
@@ -28,22 +75,27 @@
         <h2>Lista associazioni Paziente - Kitchen Coach</h2>
 
         <p>Visualizza e cerca tutte le associazioni, attive e concluse</p>
-        <br><br>
+        <br>
 
         <form action="lista_associazioni.jsp" method="get">
 
             <input type="text" name="cerca" size="35"
-                placeholder="Cerca per id di PZ o KC" value="${param.cerca}">
+                placeholder="Cerca per nome e/o cognome" value="${param.cerca}"  onchange="this.form.submit()">
+          <label>
+            <input type="radio" name="stato" value="Attivo" ${param.stato == 'Attivo' ? 'checked' : ''} onchange="this.form.submit()">
+            Attive
+          </label>
+          <label>
+            <input type="radio" name="stato" value="Associazione terminata" ${param.stato == 'Associazione terminata' ? 'checked' : ''} onchange="this.form.submit()">
+            Terminate
+          </label>
 
-            <input type="submit" value="Cerca"
-                style="background-color: #176b63; color: white; border: 0; border-radius: 6px; padding: 3px 16px; font-size: 13px; line-height: 1; cursor: pointer;">
-
-            <a href="lista_associazioni.jsp">Mostra tutti</a>
+            <a href="lista_associazioni.jsp" class="submit-btn-small">Mostra tutti</a>
 
         </form>
 
         <br><br>
-
+		<div class="big-scrollable-table">
         <table border="1" align="center" cellpadding="8">
 
             <tr bgcolor="#dce8e5">
@@ -54,28 +106,22 @@
             </tr>
 
             <c:forEach items="${associazioni.rows}" var="associazione">
-                <sql:query var="Paziente">
-                    SELECT CF
-                    FROM Associazioni_KC_PZ, Utenti
-                    WHERE Associazioni_KC_PZ.ID_pz = Utenti.ID
-                    AND Utenti.ID = ?
-                    <sql:param value="${associazione.ID_pz}" />
-                </sql:query>
-                <sql:query var="KitchenCoach">
-                    SELECT CF
-                    FROM Associazioni_KC_PZ, Utenti
-                    WHERE Associazioni_KC_PZ.ID_kc = Utenti.ID
-                    AND Utenti.ID = ?
-                    <sql:param value="${associazione.ID_kc}" />
-                </sql:query>
+                
+              
+              <c:set var="classeRiga" value="" />
+                      <c:if test="${associazione.Stato == 'Associazione terminata'}">
+                          <c:set var="classeRiga" value="riga-terminata"  />
+                      </c:if>
+                      <c:if test="${associazione.Stato == 'Attivo'}">
+                        <c:set var="classeRiga" value="riga-attiva"  />
+                      </c:if>
+                      
 
+                      <tr class="${classeRiga}">
 
+                    <td>${associazione.nome_paziente} ${associazione.cognome_paziente}</td>
 
-                <tr>
-
-                    <td>${Paziente.rows[0].CF} </td>
-
-                    <td>${KitchenCoach.rows[0].CF} </td>
+                    <td>${associazione.nome_kc} ${associazione.cognome_kc}</td>
 
                     <td> ${associazione.Stato}</td>
 
@@ -98,7 +144,7 @@
             </c:if>
 
         </table>
-
+      </div>
         <br><br>
 
     </td>

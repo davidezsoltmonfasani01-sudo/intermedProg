@@ -9,42 +9,20 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
-    <c:when test="${empty param.id_mn}">
+    <c:when test="${user.Ruolo != 'PZ' || user.ID_stato != 2}">
+        <jsp:forward page="dispatch_home.jsp"/>
+    </c:when>
+  	
+  	<c:when test="${empty param.id_mn}">
         <jsp:forward page="lista_schede_professionali_mn.jsp"/>
     </c:when>
 
     <c:otherwise>
+    <%@ include file="layout_top.jspf" %>
 
-        <c:choose>
-        <c:when test="${ user.ID_stato == 2}">
-            <%@ include file="navbar_pz.jspf" %>
-        </c:when>
-        <c:otherwise>
-            <tr>
-                <td colspan="2" bgcolor="#124f49" style="padding: 0;">
-                    <nav class="menu-contenitore" aria-label="Navigazione principale">
-                        <div class="menu-links">
-                            <div class="menu-scrollabile">
-                                <a href="index.jsp">Home</a>
-                                <a href="lista_schede_professionali_mn.jsp">Elenco Medici Nutrizionisti</a>
-                                <a href="lista_schede_professionali_kc.jsp">Elenco Kitchen Coach</a>
-                            </div>
-                            <div>
-                                <a href="logout.jsp"><img  style="width: 45px; height: 45px;"
-                                src="LogOut.svg"
-                                title="logout"
-                                alt="logout"></a>
-                            </div>
-                        </div>
-                    </nav>
-                </td>
-            </tr>
-            </thead>
-        </c:otherwise>
-    </c:choose>
         
 
         <sql:query var="rset_mn">
@@ -144,14 +122,14 @@ import="java.sql.*" %>
 							<c:if test="${ user.ID_stato == 2}">
                             <tr>
                             <td align="center">
-                              <form action="#" method="post">
+                              <form action="prenota_visita.jsp" method="post">
                                 <input type="hidden" name="id_mn" value="${mn.ID}">
                                 <input type="submit" value="Prenota Visita" style="background-color: #176b63; color: white; border: 0; border-radius: 6px; padding: 12px 32px; font-size: 16px; cursor: pointer;">
                               </form>
                               <br>
                             </td>
                           </tr>
-                            </c:if>
+                          </c:if>
                             <tr bgcolor="#e6efed">
                                 <td align="center">
                                     <br>

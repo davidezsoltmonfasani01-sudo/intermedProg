@@ -9,50 +9,29 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
+<c:if test="${user.Ruolo != 'PZ' || user.ID_stato != 2}">
+  <jsp:forward page="dispatch.jsp"/>
+</c:if>
+
+
 <%@ include file="layout_top.jspf" %>
 
-
-  <c:choose>
-        <c:when test="${ user.ID_stato == 2}">
-            <%@ include file="navbar_pz.jspf" %>
-        </c:when>
-        <c:otherwise>
-            <tr>
-                <td colspan="2" bgcolor="#124f49" style="padding: 0;">
-                    <nav class="menu-contenitore" aria-label="Navigazione principale">
-                        <div class="menu-links">
-                            <div class="menu-scrollabile">
-                                <a href="index.jsp">Home</a>
-                                <a href="lista_schede_professionali_mn.jsp">Elenco Medici Nutrizionisti</a>
-                                <a href="lista_schede_professionali_kc.jsp">Elenco Kitchen Coach</a>
-                            </div>
-                            <div>
-                                <a href="logout.jsp"><img  style="width: 45px; height: 45px;"
-                                src="LogOut.svg"
-                                title="logout"
-                                alt="logout"></a>
-                            </div>
-                        </div>
-                    </nav>
-                </td>
-            </tr>
-            </thead>
-        </c:otherwise>
-    </c:choose>
-
-    <sql:query var="rset_mn">
-      SELECT ID, CF, Cognome, Nome, Data_Nascita
+   
+  <sql:query var="rset_mn">
+      SELECT Utenti.ID, CF, Cognome, Nome, Data_Nascita
       FROM Utenti, Schede_Professionali
       WHERE Utenti.ID = ID_utente
       AND Ruolo='MN'
       AND ID_stato = 2
-      AND (Cognome LIKE ?
-      OR Nome LIKE ?)
+      AND (LOWER(CONCAT(Nome, ' ', Cognome)) LIKE LOWER(?) OR
+      LOWER(Cognome) LIKE LOWER(?) OR
+     LOWER(Nome) LIKE LOWER(?) )
       ORDER BY Cognome, Nome
 
       <sql:param value="%${param.cerca}%"/>
       <sql:param value="%${param.cerca}%"/>
-    </sql:query>
+      <sql:param value="%${param.cerca}%"/>
+</sql:query>
 
     <tr>
       <td align="center" bgcolor="#f1f5f4">
@@ -70,17 +49,15 @@ import="java.sql.*" %>
           <input type="text"
                  name="cerca"
                  size="35"
-                 placeholder="Cerca per cognome o nome"
-                 value="${param.cerca}">
-
-          <input type="submit" value="Cerca" style="background-color: #176b63; color: white; border: 0; border-radius: 6px; padding: 3px 16px; font-size: 13px; line-height: 1; cursor: pointer;">
-
-          <a href="lista_schede_professionali_mn.jsp">Mostra tutti</a>
+                 placeholder="Cerca selezionando per cognome o nome "
+                 value="${param.cerca}"
+                 onchange="this.form.submit()">
+          <a href="lista_schede_professionali_mn.jsp" class="submit-btn-small">Mostra tutti</a>
 
         </form>
 
         <br><br>
-
+		<div class="scrollable-table">
         <table border="1" align="center" cellpadding="8">
 
           <tr bgcolor="#dce8e5">
@@ -102,7 +79,7 @@ import="java.sql.*" %>
 
               <td>
                 <a href="v_scheda_professionale_mn.jsp?id_mn=${mn.ID}">
-                  Visualizza
+                  <img src="GoTo.svg" alt="Vai" height="40" width="50">
                 </a>
               </td>
             </tr>
@@ -118,7 +95,7 @@ import="java.sql.*" %>
           </c:if>
 
         </table>
-
+        </div>
         <br><br>
 
       </td>

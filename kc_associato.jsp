@@ -9,8 +9,13 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
+<c:if test="${ user.Ruolo != 'PZ' || user.ID_stato !=2}">
+        <jsp:forward page="dispatch_home.jsp"/>
+    </c:if>
+  
+  
 <%@ include file="layout_top.jspf" %>
-<%@ include file="navbar_pz.jspf" %>
+
   
 <sql:query var="Controllo_kc">
     SELECT ID_kc, data_inizio
@@ -32,7 +37,10 @@ import="java.sql.*" %>
     AND Utenti.ID = ?
     <sql:param value="${Controllo_kc.rows[0].ID_kc}"/>
   </sql:query>
-
+  <c:if test="${not empty errmsg}">
+    <tr><td align="center"> <span style="color:red;"><h3> ${errmsg} </h3></span></td></tr></c:if>
+  
+  
   <tr>
     <td align="center" bgcolor="#f1f5f4">
 
@@ -43,7 +51,7 @@ import="java.sql.*" %>
         <c:when test="${rset_kc.rowCount == 1}">
           <c:set var="kc" value="${rset_kc.rows[0]}"/>
 
-		  
+		  <form action="a_rimuovi_associazione.jsp" method="post">
           <table width="650" border="0" cellpadding="0" cellspacing="0" bgcolor="#ffffff">
 
 
@@ -114,7 +122,7 @@ import="java.sql.*" %>
                         </table>
                       </fieldset>
                       <br>
-                      <form action="a_rimuovi_associazione.jsp" method="post">
+                      
                       <fieldset>
                         <legend><b><span style="color:#8B0000;">Motivazione Sostituzione Kitchen Coach</span></b></legend>
                         <table width="100%" border="0" cellpadding="10" cellspacing="0">
@@ -135,13 +143,15 @@ import="java.sql.*" %>
             <tr>
               <td align="center">
                   <input type="hidden" name="id_kc" value="${kc.ID}">
-                  <input type="submit" value="Rimuovi Associazione" style="background-color: #8B0000; color: white; border: 0; border-radius: 6px; padding: 12px 32px; font-size: 16px; cursor: pointer;">
-                </form>
+                  <input type="hidden" name="Id_kc_nuovo" value="${Id_kc_nuovo}">
+                  <input type="submit"  value="${not empty Id_kc_nuovo ? 'Disassocia e Associa Nuovo Coach' : 'Rimuovi Associazione'}" 
+                         style="background-color: #8B0000; color: white; border: 0; border-radius: 6px; padding: 12px 32px; font-size: 16px; cursor: pointer;">
+                
                 <br>
               </td>
             </tr>
           </table>
-
+          </form>
         </c:when>
 
         <c:otherwise>
