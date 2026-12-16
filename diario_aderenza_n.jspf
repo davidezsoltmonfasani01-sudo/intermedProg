@@ -1,0 +1,43 @@
+<table class="header-table" style="margin-bottom: 16px;">
+    <tr>
+        <td>
+            <div class="summary-top-row">
+                <strong>Aderenza Nutrizionale - ${periodo}</strong>
+                <span class="summary-total-badge">Completamento: ${percCompletamento}% (${g_compilati}/${g_completabili} gg compilabili)</span>
+            </div>
+
+            <c:choose>
+                <c:when test="${g_completabili > 0}">
+                    <div class="progress-bar" style="height: 16px; border-radius: 8px; margin-bottom: 10px;">
+                        <c:if test="${g_inTarget > 0}">
+                            <div class="bg-sat-verde" style="width: ${g_inTarget * 100 / g_completabili}%;"></div>
+                        </c:if>
+                        <c:if test="${g_leggermenteOffTarget > 0}">
+                            <div class="bg-sat-giallo" style="width: ${g_leggermenteOffTarget * 100 / g_completabili}%;"></div>
+                        </c:if>
+                        <c:if test="${g_OffTarget > 0}">
+                            <div class="bg-sat-rosso" style="width: ${g_OffTarget * 100 / g_completabili}%;"></div>
+                        </c:if>
+                        <c:if test="${(g_completabili - g_compilati) > 0}">
+                            <div class="bg-sat-vuoto" style="width: ${(g_completabili - g_compilati) * 100 / g_completabili}%;"></div>
+                        </c:if>
+                    </div>
+
+                    <div class="legenda-pb" style="flex-wrap: wrap; margin-bottom: 0;">
+                        <div class="legenda-pb-item"><span class="dot bg-sat-verde"></span> In target (&le;5%): <strong>${g_inTarget} gg</strong></div>
+                        <div class="legenda-pb-item"><span class="dot bg-sat-giallo"></span> Discreto (5-10%): <strong>${g_leggermenteOffTarget} gg</strong></div>
+                        <div class="legenda-pb-item"><span class="dot bg-sat-rosso"></span> Fuori (&gt;10%): <strong>${g_OffTarget} gg</strong></div>
+                        <div class="legenda-pb-item"><span class="dot bg-sat-vuoto"></span> Non compilato: <strong>${g_completabili - g_compilati} gg</strong></div>
+                    </div>
+                </c:when>
+
+                <c:otherwise>
+                    <div class="progress-bar" style="height: 16px; border-radius: 8px; margin-bottom: 10px;"></div>
+                    <div class="legenda-pb" style="margin-bottom: 0; color: #64748b;">
+                        <div class="legenda-pb-item">Nessun giorno compilabile in questo ${periodo_label}</div>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </td>
+    </tr>
+</table>

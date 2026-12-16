@@ -1,0 +1,151 @@
+    <fmt:parseDate value="${anno}-${mese}-01" pattern="yyyy-M-dd" var="primoDelMese"/>
+    <fmt:formatDate value="${primoDelMese}" pattern="u" var="giornoSettimana" />
+    <fmt:formatDate value="${primoDelMese}" pattern="MMMM yyyy" var="date_mese" />
+    <fmt:formatDate value="${primoDelMese}" pattern="yyyy-MM" var="ymCorrente" />
+    <fmt:formatNumber value="${mese}" pattern="00" var="meseFmt" />
+
+
+    <c:choose>
+        <c:when test="${mese == 11 || mese == 4 || mese == 6 || mese == 9}">
+            <c:set var="ultimoDelMese" value="30" />
+        </c:when>
+        <c:when test="${mese == 2}">
+            <c:set var="bisestile" value="${(anno % 4 == 0 && anno % 100 != 0) || (anno % 400 == 0)}" />
+            <c:set var="ultimoDelMese" value="${bisestile ? 29 : 28}" />
+        </c:when>
+        <c:otherwise>
+            <c:set var="ultimoDelMese" value="31" />
+        </c:otherwise>
+    </c:choose>
+    <fmt:parseDate value="${anno}-${mese}-${ultimoDelMese}" pattern="yyyy-M-d" var="ultimoDelMeseDate" />
+
+    <c:set var="g_completabili" value="0" />
+    <c:set var="g_compilati" value="0" />
+    <c:set var="g_inTarget" value="0" />
+    <c:set var="g_leggermenteOffTarget" value="0" />
+    <c:set var="g_OffTarget" value="0" />
+    <c:set var="g_bozze" value="0" />
+
+    <c:choose>
+        <c:when test="${(mese > oggiMese && anno == oggiAnno) || (anno > oggiAnno)}">
+            <c:set var="g_completabili" value="0"/>
+        </c:when>
+
+        <c:otherwise>
+            <sql:query var="visita_pre_mese">
+                SELECT v.*, pr.Data_visita
+                FROM Visite v
+                INNER JOIN Prenotazioni pr ON pr.ID_prenotazione = v.ID_prenotazione
+                WHERE pr.ID_pz = ?
+                AND v.id_stato = 8
+                AND pr.Data_visita < ?
+                ORDER BY pr.Data_visita DESC
+                LIMIT 1
+                <sql:param value="${PZ.id}" />
+                <sql:dateParam value="${primoDelMese}" type="date" />
+            </sql:query>
+
+            <sql:query var="visita_nel_mese">
+                SELECT v.*, pr.Data_visita
+                FROM Visite v
+                INNER JOIN Prenotazioni pr ON pr.ID_prenotazione = v.ID_prenotazione
+                WHERE pr.ID_pz = ?
+                AND v.id_stato = 8
+                AND pr.Data_visita BETWEEN ? AND ?
+                ORDER BY pr.Data_visita ASC
+                LIMIT 1
+                <sql:param value="${PZ.id}" />
+                <sql:dateParam value="${primoDelMese}" type="date" />
+                <sql:dateParam value="${ultimoDelMeseDate}" type="date" />
+            </sql:query>
+
+            <sql:query var="pagine_mese">
+                SELECT pd.ID_pagina,
+                pd.Data_pagina,
+                pd.ID_stato,
+                CASE
+                WHEN SUM(al.Energia * por.Quantita / 100) IS NULL THEN 0
+                ELSE SUM(al.Energia * por.Quantita / 100)
+                END AS kcal_giorno
+                FROM Pagine_Diario pd
+                LEFT JOIN Porzioni por ON por.ID_Pagina = pd.ID_pagina
+                LEFT JOIN Alimenti al ON al.id = por.ID_alimento
+                WHERE pd.ID_pz = ?
+                AND pd.Data_pagina BETWEEN ? AND ?
+                GROUP BY pd.ID_pagina, pd.Data_pagina, pd.ID_stato
+                ORDER BY pd.Data_pagina ASC
+                <sql:param value="${PZ.id}" />
+                <sql:dateParam value="${primoDelMese}" type="date" />
+                <sql:dateParam value="${ultimoDelMeseDate}" type="date" />
+            </sql:query>
+
+            <c:if test="${visita_pre_mese.rowCount > 0 || visita_nel_mese.rowCount > 0}">
+
+                <c:choose>
+                    <c:when test="${visita_pre_mese.rowCount > 0}">
+                        <c:set var="giornoStart" value="1" />
+                    </c:when>
+                    <c:otherwise>
+                        <fmt:formatDate value="${visita_nel_mese.rows[0].Data_visita}" pattern="d" var="giornoStart" />
+                    </c:otherwise>
+                </c:choose>
+
+                <c:choose>
+                    <c:when test="${mese == oggiMese && anno == oggiAnno}">
+                        <c:set var="giornoEnd" value="${oggiGiorno}" />
+                    </c:when>
+                    <c:otherwise>
+                        <c:set var="giornoEnd" value="${ultimoDelMese}" />
+                    </c:otherwise>
+                </c:choose>
+
+                <c:set var="giornoVisitaMese" value="99" />
+                <c:if test="${visita_nel_mese.rowCount > 0}">
+                    <fmt:formatDate value="${visita_nel_mese.rows[0].Data_visita}" pattern="d" var="giornoVisitaMese" />
+                </c:if>
+
+                <c:if test="${giornoStart <= giornoEnd}">
+                    <c:set var="g_completabili" value="${giornoEnd - giornoStart + 1}" />
+
+                    <c:forEach var="pag" items="${pagine_mese.rows}">
+                        <fmt:formatDate value="${pag.Data_pagina}" pattern="d" var="gPag" />
+
+                        <c:if test="${gPag >= giornoStart && gPag <= giornoEnd}">
+                            <c:choose>
+                                <c:when test="${pag.ID_stato != 14}">
+                                    <c:set var="g_compilati" value="${g_compilati + 1}" />
+
+                                    <c:set var="targetKcal" value="${gPag >= giornoVisitaMese ? visita_nel_mese.rows[0].apporto_calorico : visita_pre_mese.rows[0].apporto_calorico}" />
+
+                                    <c:if test="${targetKcal > 0}">
+                                        <c:set var="diff" value="${pag.kcal_giorno - targetKcal}" />
+                                        <c:set var="absDiff" value="${diff < 0 ? -diff : diff}" />
+                                        <c:set var="scostamento" value="${absDiff * 100 / targetKcal}" />
+
+                                        <c:choose>
+                                            <c:when test="${scostamento <= 5}">
+                                                <c:set var="g_inTarget" value="${g_inTarget + 1}" />
+                                            </c:when>
+                                            <c:when test="${scostamento <= 10}">
+                                                <c:set var="g_leggermenteOffTarget" value="${g_leggermenteOffTarget + 1}" />
+                                            </c:when>
+                                            <c:otherwise>
+                                                <c:set var="g_OffTarget" value="${g_OffTarget + 1}" />
+                                            </c:otherwise>
+                                        </c:choose>
+                                    </c:if>
+                                </c:when>
+
+                                <c:otherwise>
+                                    <c:set var="g_bozze" value="${g_bozze + 1}" />
+                                </c:otherwise>
+                            </c:choose>
+                        </c:if>
+                    </c:forEach>
+                </c:if>
+
+            </c:if>
+        </c:otherwise>
+    </c:choose>
+
+    <fmt:formatNumber value="${g_completabili > 0 ? (100 * g_compilati / g_completabili) : 0}" maxFractionDigits="0" var="percCompletamento" />
