@@ -25,8 +25,10 @@ import="java.sql.*" %>
             WHERE ID_pz = ? AND ID_stato = 2 AND Data_fine is null
             <sql:param value="${param.id_paziente}"/>
           <c:if test="${user.Ruolo == 'KC'}">
-                AND ID_kc = ?
+                AND ID_kc = ? 
+            	AND ID_associazione = ?
                 <sql:param value="${user.ID}"/>
+            	<sql:param value="${param.id_associazione}"/>
             </c:if>
         </sql:query>
 
@@ -54,7 +56,7 @@ import="java.sql.*" %>
 
                 <c:choose>
 
-                    <c:when test="${rset_pz.rowCount == 1 && rset_ass.rowCount == 1}">
+                    <c:when test="${rset_pz.rowCount == 1 && (rset_ass.rowCount == 1 || user.Ruolo == 'KC' ) }">
                         <c:set var="pz" value="${rset_pz.rows[0]}"/>
                         
 
@@ -91,12 +93,16 @@ import="java.sql.*" %>
                                                         </tr>
                                                         <tr bgcolor="#f8faf9">
                                                             <td><b>Data di Nascita:</b></td>
-                                                            <td>${pz.Data_Nascita}
+                                                            <td><fmt:formatDate value="${pz.Data_Nascita}" pattern="dd/MM/yyyy" />
                                                             </td>
                                                         </tr>
+                                                    <c:choose>
+                                                      <c:when test="${rset_ass.rowCount == 1 }">
                                                       	<tr>
-                                                            <td><b>Data associazione:</b></td>
-                                                            <td>${rset_ass.rows[0].Data_inizio} </td>
+                                                            <td><b>Data Associazione:</b></td>
+                                                          <td><fmt:parseDate value="${rset_ass.rows[0].Data_inizio}" pattern="yyyy-MM-dd HH:mm:ss.S" var="dataInizioParsed" />
+                                                            <fmt:formatDate value="${dataInizioParsed}" pattern="dd/MM/yyyy" />
+                                                          </td>
                                                         </tr>
                                                       <c:if test="${user.Ruolo == 'MN'}">  
                                                       <tr bgcolor="#f8faf9">
@@ -119,9 +125,62 @@ import="java.sql.*" %>
         Visite con Referti
     </a>
 											</div>
+                                        </c:when>
+                                        <c:when test="${rset_ass.rowCount == 0 && user.Ruolo == 'KC' }">
+                                        <sql:query var="rset_ass_fine">
+                                          SELECT ID_kc, Data_inizio, Data_fine, Motivazione
+                                          FROM Associazioni_KC_PZ 
+                                          WHERE ID_pz = ? 
+                                            AND ID_kc = ? 
+                                            AND ID_associazione = ?
+                                            <sql:param value="${param.id_paziente}"/>
+                                          	<sql:param value="${user.ID}"/>
+                                            <sql:param value="${param.id_associazione}"/>
+                                         
+                                          </sql:query>         
+                                          <tr>
+                                            <td><b>Data Associazione:</b></td>
+                                            <td><fmt:parseDate value="${rset_ass_fine.rows[0].Data_inizio}" pattern="yyyy-MM-dd HH:mm:ss.S" var="data2InizioParsed" />
+                                              <fmt:formatDate value="${data2InizioParsed}" pattern="dd/MM/yyyy" />
+                                            </td>
+                                          </tr>   
+                                          <tr bgcolor="#f8faf9">
+                                            <td ><b>Data Termine Associazione:</b></td>
+                                            <td><fmt:parseDate value="${rset_ass_fine.rows[0].Data_fine}" pattern="yyyy-MM-dd HH:mm:ss.S" var="dataFineParsed" />
+                                              <fmt:formatDate value="${dataFineParsed}" pattern="dd/MM/yyyy" />
+                                            </td>
+                                          </tr>
+                                          </table>
+                                          </fieldset>
+										  <fieldset>
+                                                    <legend><b><span style="color:#8B0000;">Motivazione di Termine Associazione</span></b></legend>
+                                                    <table width="100%" border="0" cellpadding="10" cellspacing="0">
+                                                        <tr>
+                                                            <td align="center">
+                                                                ${rset_ass_fine.rows[0].Motivazione}
+                                                            </td>
+                                                        </tr>
+                                                    </table>
+                                                </fieldset>
+                                      </c:when>    
+                                      </c:choose>          
                                             </td>
                                         </tr>
                                     </table>
+                                </td>
+                            </tr>
+              				<br>
+                            <tr bgcolor="#e6efed">
+                                <td align="center">
+                                    <br> <c:if test="${ user.Ruolo == 'KC'}">
+                                    <a href="lista_pazienti.jsp">
+                                        <b> Torna alla lista dei pazienti</b>
+                                  </a> </c:if>
+                                  <c:if test="${ user.Ruolo == 'MN' && not empty param.id_prenotazione}">
+                                    <a href="dettaglio_prenotazione.jsp?id_prenotazione=${param.id_prenotazione}">
+                                        <b> Torna alla prenotazione</b>
+                                  </a> </c:if>
+                                    <br><br>
                                 </td>
                             </tr>
                         </table>

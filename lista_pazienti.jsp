@@ -22,17 +22,22 @@ import="java.sql.*" %>
  
 
         <sql:query var="rset_pazienti">
-            SELECT Utenti.ID, CF, Cognome, Nome, Stati.Stato
+            SELECT Utenti.ID, CF, Cognome, Nome, Stati.Stato, ID_associazione
             FROM Utenti, Associazioni_KC_PZ, Stati
             WHERE ID_kc = ? and Stati.ID_stato = Associazioni_KC_PZ.ID_stato
                AND Utenti.ID = Associazioni_KC_PZ.ID_pz
-               AND
-               (CF LIKE ?
-               OR Cognome LIKE ?
-               OR Nome LIKE ?)
-            ORDER BY Cognome, Nome
+               <sql:param value="${user.ID}"/>
+                <c:if test="${not empty param.stato}">
+                  AND Stato = ?
+                  <sql:param value="${param.stato}" />
+                </c:if>
+             AND
+          	( LOWER(CONCAT(Nome, ' ', Cognome)) LIKE LOWER(?) 
+               OR LOWER(Cognome) LIKE LOWER(?)
+               OR LOWER(Nome) LIKE LOWER(?) )
+            ORDER BY ID_associazione desc
 
-            <sql:param value="${user.ID}"/>
+            
             <sql:param value="%${param.cerca}%"/>
             <sql:param value="%${param.cerca}%"/>
             <sql:param value="%${param.cerca}%"/>
@@ -54,12 +59,18 @@ import="java.sql.*" %>
                     <input type="text"
                            name="cerca"
                            size="35"
-                           placeholder="Cerca per CF, nome o cognome"
-                           value="${param.cerca}">
+                           placeholder="Cerca per nome e/o cognome"
+                           value="${param.cerca}" onchange="this.form.submit()">
+                  <label>
+                    <input type="radio" name="stato" value="Attivo" ${param.stato == 'Attivo' ? 'checked' : ''} onchange="this.form.submit()">
+                    Attive
+                  </label>
+                  <label>
+                    <input type="radio" name="stato" value="Associazione terminata" ${param.stato == 'Associazione terminata' ? 'checked' : ''} onchange="this.form.submit()">
+                    Terminate
+                  </label>
 
-                    <input type="submit" value="Cerca" style="background-color: #176b63; color: white; border: 0; border-radius: 6px; padding: 3px 16px; font-size: 13px; line-height: 1; cursor: pointer;">
-
-                    <a href="lista_pazienti.jsp">Mostra tutti</a>
+                    <a href="lista_pazienti.jsp" class="submit-btn-small">Mostra tutti</a>
 
                 </form>
 
@@ -96,7 +107,7 @@ import="java.sql.*" %>
                             <td>${paziente.Stato}</td>
 
                             <td>
-                                <a href="info_paziente.jsp?id_paziente=${paziente.ID}">
+                                <a href="info_paziente.jsp?id_paziente=${paziente.ID}&id_associazione=${paziente.ID_associazione}">
                                     <img src="GoTo.svg" alt="Vai" height="40" width="50">
                                 </a>
                             </td>
