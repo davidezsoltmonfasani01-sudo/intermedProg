@@ -45,7 +45,7 @@
         </c:otherwise>
     </c:choose>
 
-    <%@ include file="diario_adereza_n_mensile.jspf" %>
+    <%@ include file="diario_aderenza_n_mensile.jspf" %>
 
     <c:set var="mesePrec" value="${mese == 1 ? 12 : mese - 1}" />
     <c:set var="annoPrec" value="${mese == 1 ? anno - 1 : anno}" />

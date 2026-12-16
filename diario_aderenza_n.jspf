@@ -1,3 +1,4 @@
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <table class="header-table" style="margin-bottom: 16px;">
     <tr>
         <td>
@@ -8,18 +9,23 @@
 
             <c:choose>
                 <c:when test="${g_completabili > 0}">
+                    <fmt:formatNumber value="${g_inTarget * 100 / g_completabili}" maxFractionDigits="2" pattern="0.##" var="wVerde" />
+                    <fmt:formatNumber value="${g_leggermenteOffTarget * 100 / g_completabili}" maxFractionDigits="2" pattern="0.##" var="wGiallo" />
+                    <fmt:formatNumber value="${g_OffTarget * 100 / g_completabili}" maxFractionDigits="2" pattern="0.##" var="wRosso" />
+                    <fmt:formatNumber value="${(g_completabili - g_compilati) * 100 / g_completabili}" maxFractionDigits="2" pattern="0.##" var="wVuoto" />
+
                     <div class="progress-bar" style="height: 16px; border-radius: 8px; margin-bottom: 10px;">
                         <c:if test="${g_inTarget > 0}">
-                            <div class="bg-sat-verde" style="width: ${g_inTarget * 100 / g_completabili}%;"></div>
+                            <div class="bg-sat-verde" style="width: ${fn:replace(wVerde, ',', '.')}%;"></div>
                         </c:if>
                         <c:if test="${g_leggermenteOffTarget > 0}">
-                            <div class="bg-sat-giallo" style="width: ${g_leggermenteOffTarget * 100 / g_completabili}%;"></div>
+                            <div class="bg-sat-giallo" style="width: ${fn:replace(wGiallo, ',', '.')}%;"></div>
                         </c:if>
                         <c:if test="${g_OffTarget > 0}">
-                            <div class="bg-sat-rosso" style="width: ${g_OffTarget * 100 / g_completabili}%;"></div>
+                            <div class="bg-sat-rosso" style="width: ${fn:replace(wRosso, ',', '.')}%;"></div>
                         </c:if>
                         <c:if test="${(g_completabili - g_compilati) > 0}">
-                            <div class="bg-sat-vuoto" style="width: ${(g_completabili - g_compilati) * 100 / g_completabili}%;"></div>
+                            <div class="bg-sat-vuoto" style="width: ${fn:replace(wVuoto, ',', '.')}%;"></div>
                         </c:if>
                     </div>
 
