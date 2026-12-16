@@ -167,7 +167,7 @@
                         </tr>
                         <tr>
                             <td colspan="4" class="text-center">
-                                <form action="a_pagina_diario.jsp" method="POST" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; margin: 8px 0;">
+                                <form action="a_diario_pagina.jsp" method="POST" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; margin: 8px 0;">
                                     <input type="hidden" id="action" name="action" value="insert_porzione">
                                     <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
                                     <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">

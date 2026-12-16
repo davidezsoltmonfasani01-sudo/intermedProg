@@ -112,7 +112,7 @@
                             <a href="lista_prenotazioni.jsp">Elenco Prenotazioni</a>
                             <c:if test= "${visite.rows[0].n_visite >0}">
                               <a href="lista_visite.jsp">Elenco Visite</a>
-                              <a href="pagina_diario.jsp">Diario Alimentare</a>
+                              <a href="diario_mensile.jsp">Diario Alimentare</a>
                             </c:if>
                           </c:when>
                           <c:when test="${ user.ID_stato == 3}">

@@ -8,17 +8,16 @@
 <c:if test="${empty user}">
     <jsp:forward page="login.jsp"/>
 </c:if>
+<fmt:formatDate value="${dateTime_oggi}" pattern="yyyy-MM-dd" var="oggi" />
 <c:choose>
-    <c:when test="${not empty param.page_date}">
+    <c:when test="${not empty param.page_date && param.page_date <= oggi}">
         <fmt:parseDate value="${param.page_date}" pattern="yyyy-MM-dd" var="page_date" />
-        <c:if test="${page_date > dateTime_oggi}">
-            <c:set var="page_date" value="${dateTime_oggi}" />
-        </c:if>
     </c:when>
     <c:otherwise>
-        <c:set var="page_date" value="${dateTime_oggi}" />
+        <fmt:parseDate value="${oggi}" pattern="yyyy-MM-dd" var="page_date" />
     </c:otherwise>
 </c:choose>
+
 
 <c:choose>
     <c:when  test="${user.ruolo == 'PZ'}">

@@ -12,7 +12,7 @@
     <jsp:forward page="login.jsp"/>
 </c:if>
 <c:if test="${empty param.id_pagina}">
-    <jsp:forward page="pagina_diario.jsp"/>
+    <jsp:forward page="diario_mensile.jsp"/>
 </c:if>
 <sql:query var ="d_page_info">
     SELECT pg.Data_pagina, pg.ID_pz, u.nome, u.cognome
@@ -22,33 +22,38 @@
     <sql:param value="${param.id_pagina}"/>
 </sql:query>
 <c:if test="${d_page_info.rowCount == 0}"> <%-- magari meglio da un altra parte --%>
-    <jsp:forward page="pagina_diario.jsp"/>
+    <jsp:forward page="diario_mensile.jsp"/>
 </c:if>
 <c:set var="d_page_info" value="${d_page_info.rows[0]}"/>
-<%-- Definisco chi ÃÂ¨ il mettende e il destinatario in base al ruolo e faccio le query di conseguenza --%>
+<%-- Definisco chi e il mettende e il destinatario in base al ruolo e faccio le query di conseguenza --%>
 <tr valign="top">
     <td align="center">
         <table>
             <tr>
+                <sql:query var="rset_page_date">
+                    SELECT p.Data_pagina, p.ID_pz
+                    FROM Pagine_Diario p
+                    WHERE p.id_pagina = ?
+                    <sql:param value="${param.id_pagina_d}"/>
+                </sql:query>
                 <td class="back">
                     <c:choose>
-    <c:when test="${user.ruolo == 'PZ'}">
-        <c:url var="backUrl" value="pagina_diario.jsp">
-            <c:param name="id_pagina" value="${param.id_pagina}"/>
-        </c:url>
-    </c:when>
-    <c:otherwise>
-        <c:url var="backUrl" value="v_pagina_diario.jsp">
-            <c:param name="id_pagina" value="${param.id_pagina}"/>
-            <c:param name="id_paziente" value="${d_page_info.ID_pz}"/>
-        </c:url>
-    </c:otherwise>
-</c:choose>
+                        <c:when test="${user.ruolo == 'PZ'}">
+                            <c:url var="backUrl" value="diario_pagina.jsp">
+                                <c:param name="page_date" value="${rset_page_date.rows[0].Data_pagina}"/>
+                            </c:url>
+                        </c:when>
+                        <c:otherwise>
+                            <c:url var="backUrl" value="diario_pagina.jsp">
+                                <c:param name="page_date" value="${rset_page_date.rows[0].Data_pagina}"/>
+                                <c:param name="id_paziente" value="${rset_page_date.rows[0].ID_pz}"/>
+                            </c:url>
+                        </c:otherwise>
+                    </c:choose>
 
-<a href="${backUrl}">
-    <img class="img-btn" src="back.svg" title="indietro" alt="indietro">
-</a>
-
+                    <a href="${backUrl}">
+                        <img class="img-btn" src="back.svg" title="Torna al diario" alt="indietro">
+                    </a>
                 </td>
                 <td>
                     <h1>
@@ -61,7 +66,7 @@
         </table>
         <c:choose>
             <c:when test="${user.ruolo =='KC'}">
-                <%-- controllo se ÃÂ¨ il KC ASSOCIATO --%>
+                <%-- controllo se e il KC ASSOCIATO --%>
                 <sql:query var="associazione_KC_PZ">
                     SELECT a.*
                     FROM Associazioni_KC_PZ a
@@ -74,7 +79,7 @@
                 </sql:query>
                 <c:if test="${associazione_KC_PZ.rowCount == 0}">
                     <jsp:forward page="dispatch.jsp"/>
-                    <%-- da aggiungere msg d'errore mangari --%>
+                    <%-- da aggiungere msg d errore mangari --%>
                 </c:if>
                 <c:set var="mittente" value="KC"/>
                 <c:set var="destinatario" value="${d_page_info.ID_pz}"/>
@@ -98,7 +103,7 @@
                         <%@ include file="annotazioni_new.jspf" %>
                     </c:when>
                     <c:otherwise>
-                        <%-- da inserire controlli se il medico puÃÂ² vedere le cose o meno --%>
+                        <%-- da inserire controlli se il medico puo vedere le cose o meno --%>
                         <%@ include file="annotazioni_chat.jspf" %>
                     </c:otherwise>
                 </c:choose>

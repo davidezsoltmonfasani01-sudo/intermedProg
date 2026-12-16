@@ -8,7 +8,7 @@
     <sql:param value="${PZ.id}" />
     <sql:dateParam value="${page_date}" type="date" />
 </sql:query>
-
+<c:set var="pagina_completata" value="${not empty d_info.rows[0].Data_compilazione && d_info.rows[0].ID_stato == 13 }" />
 <sql:query var="d_visita">
     SELECT v.*, pr.Data_visita
     FROM Visite v
@@ -62,11 +62,10 @@
         <%@ include file="diario_header.jspf" %>
         <c:set var="d_visita" value="${d_visita.rows[0]}"/>
         <c:set var="d_info" value="${d_info.rows[0]}"/>
-
         <table class="header-table">
             <tr>
                 <th>
-                    <a href="v_referto.jsp">
+                    <a href="v_referto.jsp?id_visita=${d_visita.ID_visita}&id_pz=${PZ.id}&id_pagina_d=${d_info.ID_pagina}">
                         <img class="img-btn" src="referto.png" title="Referto" alt="Referto">
                     </a>
                 </th>
@@ -83,8 +82,10 @@
                 </th>
                 <th>
                     <h3>BMI :
-                        <c:if test="${not empty d_info.Peso_giornaliero}">
-                            <small><fmt:formatNumber value="${d_info.Peso_giornaliero / (d_visita.altezza * d_visita.altezza)}" maxFractionDigits="1" groupingUsed="false" /></small>
+                        <c:if test="${not empty d_info.Peso_giornaliero and not empty d_visita.altezza and d_visita.altezza > 0}">
+                            <small>
+                                <fmt:formatNumber value="${d_info.Peso_giornaliero / ((d_visita.altezza / 100) * (d_visita.altezza / 100))}" maxFractionDigits="1" groupingUsed="false" />
+                            </small>
                         </c:if>
                     </h3>
                 </th>
@@ -116,7 +117,16 @@
                         <form action="a_diario_pagina.jsp" method="POST">
                             <input type="hidden" name="action" value="segna_completata">
                             <input type="hidden" name="id_pagina" value="${d_info.id_pagina}">
-                            <input type="submit" value="segna come completata" class="submit-btn-small">
+                            <input type="hidden" name="completata" value="${pagina_completata ? '0' : '1'}">
+                            <input
+                            type="checkbox"
+                            id="completata"
+                            name="completata"
+                            ${pagina_completata ? 'checked' : ''}
+                            class="submit-btn-small"
+                            onchange="this.form.submit()"
+                            >
+                            <label for="completata">Segna come completata</label>
                         </form>
                     </c:if>
                 </th>
