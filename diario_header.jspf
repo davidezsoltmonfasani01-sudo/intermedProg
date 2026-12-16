@@ -1,15 +1,110 @@
 <%@ include file="layout_top.jspf" %>
+        <fmt:formatDate value="${page_date}" pattern="yyyy-MM-dd" var="pageDateCorrente" />
 <tr valign="top">
     <td align="center">
         <h1>
-            Diario Alimentare di ${PZ.nome} ${PZ.cognome} del:
-            <fmt:formatDate value="${page_date}" pattern="dd MMMM yyyy"/>
+            Diario Alimentare di ${PZ.nome} ${PZ.cognome}
         </h1>
-        <form action="diario_pagina.jsp" method="GET">
-            <fmt:formatDate value="${dateTime_oggi}" pattern="yyyy-MM-dd" var="max_date" />
-            <input type="date" id="page_date" name="page_date" max="${max_date}" required>
-            <c:if test="${not empty param.id_paziente}">
-                <input type="hidden" name="id_paziente" value="${param.id_paziente}">
-            </c:if>
-            <input type="submit" value="Vai alla data" class="submit-btn">
-        </form>
+
+        <c:set var="need_pz_id"><c:if test="${user.ruolo != 'PZ'}">&id_paziente=${PZ.id}</c:if></c:set>
+
+        <%-- Estrazione anno, mese e giorno numerici da page_date --%>
+        <fmt:formatDate value="${page_date}" pattern="yyyy" var="anno" />
+        <fmt:formatDate value="${page_date}" pattern="M" var="mese" />
+        <fmt:formatDate value="${page_date}" pattern="d" var="giorno" />
+        <c:set var="anno" value="${anno + 0}" />
+        <c:set var="mese" value="${mese + 0}" />
+        <c:set var="giorno" value="${giorno + 0}" />
+
+        <%-- Calcolo ultimo giorno del mese corrente --%>
+        <c:choose>
+            <c:when test="${mese == 11 || mese == 4 || mese == 6 || mese == 9}">
+                <c:set var="ultimoDelMese" value="30" />
+            </c:when>
+            <c:when test="${mese == 2}">
+                <c:set var="bisestile" value="${(anno % 4 == 0 && anno % 100 != 0) || (anno % 400 == 0)}" />
+                <c:set var="ultimoDelMese" value="${bisestile ? 29 : 28}" />
+            </c:when>
+            <c:otherwise>
+                <c:set var="ultimoDelMese" value="31" />
+            </c:otherwise>
+        </c:choose>
+
+        <%-- Calcolo giorno precedente (con cambio mese/anno se giorno == 1) --%>
+        <c:choose>
+            <c:when test="${giorno == 1}">
+                <c:set var="mesePrec" value="${mese == 1 ? 12 : mese - 1}" />
+                <c:set var="annoPrec" value="${mese == 1 ? anno - 1 : anno}" />
+                <c:choose>
+                    <c:when test="${mesePrec == 11 || mesePrec == 4 || mesePrec == 6 || mesePrec == 9}">
+                        <c:set var="giornoPrec" value="30" />
+                    </c:when>
+                    <c:when test="${mesePrec == 2}">
+                        <c:set var="bisestilePrec" value="${(annoPrec % 4 == 0 && annoPrec % 100 != 0) || (annoPrec % 400 == 0)}" />
+                        <c:set var="giornoPrec" value="${bisestilePrec ? 29 : 28}" />
+                    </c:when>
+                    <c:otherwise>
+                        <c:set var="giornoPrec" value="31" />
+                    </c:otherwise>
+                </c:choose>
+            </c:when>
+            <c:otherwise>
+                <c:set var="giornoPrec" value="${giorno - 1}" />
+                <c:set var="mesePrec" value="${mese}" />
+                <c:set var="annoPrec" value="${anno}" />
+            </c:otherwise>
+        </c:choose>
+
+        <%-- Calcolo giorno successivo (con cambio mese/anno se giorno == ultimoDelMese) --%>
+        <c:choose>
+            <c:when test="${giorno == ultimoDelMese}">
+                <c:set var="giornoSucc" value="1" />
+                <c:set var="meseSucc" value="${mese == 12 ? 1 : mese + 1}" />
+                <c:set var="annoSucc" value="${mese == 12 ? anno + 1 : anno}" />
+            </c:when>
+            <c:otherwise>
+                <c:set var="giornoSucc" value="${giorno + 1}" />
+                <c:set var="meseSucc" value="${mese}" />
+                <c:set var="annoSucc" value="${anno}" />
+            </c:otherwise>
+        </c:choose>
+
+     
+        <fmt:parseDate value="${annoPrec}-${mesePrec}-${giornoPrec}" pattern="yyyy-M-d" var="dataPrec" />
+        <fmt:formatDate value="${dataPrec}" pattern="yyyy-MM-dd" var="pageDatePrec" />
+        <fmt:formatDate value="${dataPrec}" pattern="dd MMM" var="nomeGiornoPrec" />
+
+        <fmt:parseDate value="${annoSucc}-${meseSucc}-${giornoSucc}" pattern="yyyy-M-d" var="dataSucc" />
+        <fmt:formatDate value="${dataSucc}" pattern="yyyy-MM-dd" var="pageDateSucc" />
+        <fmt:formatDate value="${dataSucc}" pattern="dd MMM" var="nomeGiornoSucc" />
+
+
+        <fmt:formatDate value="${page_date}" pattern="dd MMMM yyyy" var="date_giorno" />
+        <fmt:formatDate value="${page_date}" pattern="yyyy-MM" var="ymCorrente" />
+        <fmt:formatDate value="${page_date}" pattern="MMMM yyyy" var="date_mese" />
+        <fmt:formatDate value="${dateTime_oggi}" pattern="yyyy-MM-dd" var="max_date" />
+
+        <div class="cal-toolbar">
+            <div class="cal-nav">
+                <a href="diario_pagina.jsp?page_date=${pageDatePrec}${need_pz_id}" class="tab-btn">&laquo; ${nomeGiornoPrec}</a>
+                <h2>${date_giorno}</h2>
+                <c:choose>
+                    <c:when test="${pageDateSucc <= max_date}">
+                        <a href="diario_pagina.jsp?page_date=${pageDateSucc}${need_pz_id}" class="tab-btn">${nomeGiornoSucc} &raquo;</a>
+                    </c:when>
+                    <c:otherwise>
+                        <span class="tab-btn" style="opacity: 0.4; pointer-events: none;">${nomeGiornoSucc} &raquo;</span>
+                    </c:otherwise>
+                </c:choose>
+            </div>
+
+            <form action="diario_pagina.jsp" method="GET" class="cal-jump-form">
+                <c:if test="${user.ruolo != 'PZ'}">
+                    <input type="hidden" name="id_paziente" value="${PZ.id}">
+                </c:if>
+                <label for="selettore-giorno">Vai a:</label>
+                <input type="date" id="selettore-giorno" name="page_date" value="${pageDateCorrente}" max="${max_date}" onchange="this.form.submit()" required>
+            </form>
+
+            <a href="diario_mensile.jsp?ym=${ymCorrente}${need_pz_id}" class="submit-btn-small">Vista Mensile ${date_mese}</a>
+        </div>

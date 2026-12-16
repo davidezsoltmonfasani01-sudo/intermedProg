@@ -42,7 +42,7 @@
 
                 <%@ include file="diario_pagina_contenuto.jspf"%>
             </c:when>
-            <c:when  test="${user.ruolo == 'MN'}">
+            <c:when  test="${user.ruolo == 'KC'}">
                 <%-- da aggiungere altri controlli per determinare se il kc può visualizzare le info del paziente --%>
 
                 <%@ include file="diario_pagina_contenuto.jspf"%>
