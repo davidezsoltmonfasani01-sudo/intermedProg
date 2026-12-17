@@ -9,25 +9,8 @@
     <jsp:forward page="login.jsp"/>
 </c:if>
 
-<c:choose>
-    <c:when test="${user.ruolo == 'PZ'}">
-        <c:set var="PZ" value="${user}" />
-    </c:when>
-    <c:otherwise>
-        <c:if test="${empty param.id_paziente}">
-            <jsp:forward page="dispatch_home.jsp"/>
-        </c:if>
-        <sql:query var="paziente">
-            SELECT U.ID, U.CF, U.Nome, U.Cognome, U.Data_nascita, U.Username, U.Ruolo, U.ID_stato, S.Stato
-            FROM Utenti U
-            INNER JOIN Stati S ON U.ID_stato = S.ID_stato
-            WHERE UPPER(U.ID) = ?
-            <sql:param value="${param.id_paziente}"/>
-        </sql:query>
-        <c:set var="PZ" value="${paziente.rows[0]}" />
-    </c:otherwise>
-</c:choose>
-<c:set var="need_pz_id"><c:if test="${user.ruolo != 'PZ'}">&id_paziente=${PZ.id}</c:if></c:set>
+<%@ include file="diario_dispatch.jspf"%>
+
 
 <fmt:formatDate value="${dateTime_oggi}" pattern="yyyy" var="oggiAnno" />
 <fmt:formatDate value="${dateTime_oggi}" pattern="M" var="oggiMese" />

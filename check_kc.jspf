@@ -1,0 +1,15 @@
+<%-- controllo se e il KC ASSOCIATO --%>
+<sql:query var="associazione_KC_PZ">
+    SELECT a.*
+    FROM Associazioni_KC_PZ a
+    WHERE ID_kc = ?
+    AND ID_pz =?
+    AND data_fine is null
+    AND ID_stato = 2
+    <sql:param value="${user.ID}"/>
+    <sql:param value="${ID_pz}"/>
+</sql:query>
+<c:if test="${associazione_KC_PZ.rowCount == 0}">
+    <jsp:forward page="dispatch_home.jsp"/>
+    <%-- da aggiungere msg d errore mangari --%>
+</c:if>
