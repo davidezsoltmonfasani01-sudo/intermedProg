@@ -1,3 +1,16 @@
 <%-- controllo se l'mn può visualizzare info del paziente--%>
-
-<%-- Da mettere conntrollo --%>
+<%-- Quando una prenotazione e'
+attiva ha visibilita' completa sui dati di PZ--%>
+<sql:query var="rset_prenotazioni_attive">
+    SELECT p.*
+    FROM Prenotazioni p
+    WHERE ID_mn = ?
+    AND ID_pz =?
+    AND ID_stato = 4
+    <sql:param value="${user.ID}"/>
+    <sql:param value="${ID_pz}"/>
+</sql:query>
+<c:if test="${rset_prenotazioni_attive.rowCount == 0}">
+    <jsp:forward page="dispatch_home.jsp"/>
+    <%-- da aggiungere msg d errore mangari --%>
+</c:if>
