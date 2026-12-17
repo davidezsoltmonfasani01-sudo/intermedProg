@@ -50,6 +50,7 @@
                 <c:set var="destinatario" value="${destinatario.rows[0].ID_kc}"/>
             </c:when>
             <c:otherwise>
+                <c:set var="ID_pz" value="${d_page_info.ID_pz}"/>
                 <%@ include file="check_mn.jspf" %>
             </c:otherwise>
         </c:choose>
