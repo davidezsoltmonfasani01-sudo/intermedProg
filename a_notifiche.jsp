@@ -1,7 +1,7 @@
-<%@ page session="true" 
-language="java" 
-contentType="text/html; charset=UTF-8" 
-import="java.sql.*" %> 
+<%@ page session="true"
+language="java"
+contentType="text/html; charset=UTF-8"
+import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
@@ -17,7 +17,7 @@ import="java.sql.*" %>
 
     <%-- 1. APERTURA NOTIFICA (SEGNA COME LETTA + REDIRECT CON PARAMETRI DINAMICI) --%>
     <c:when test="${action == 'GoTo' && not empty id_notifica}">
-        
+
         <sql:update>
             UPDATE Notifiche SET ID_stato = 10 WHERE ID_notifica = ?
             <sql:param value="${id_notifica}" />
@@ -74,9 +74,9 @@ import="java.sql.*" %>
                     <%-- REFERTO DIETOLOGICO -> ?id_visita=...&id_pz=... --%>
                     <c:when test="${pagina_dest == 'v_referto.jsp'}">
                         <sql:query var="rset_Visita">
-                            SELECT p.ID_pz 
-                            FROM Visite v 
-                            JOIN Prenotazioni p ON v.ID_prenotazione = p.ID_prenotazione 
+                            SELECT p.ID_pz
+                            FROM Visite v
+                            JOIN Prenotazioni p ON v.ID_prenotazione = p.ID_prenotazione
                             WHERE v.ID_visita = ?
                             <sql:param value="${id_risorsa}" />
                         </sql:query>
@@ -96,8 +96,8 @@ import="java.sql.*" %>
                     <%-- ALIMENTO PERSONALIZZATO -> ?id_alimento=...&id_pz=... --%>
                     <c:when test="${pagina_dest == 'scheda_alimento.jsp'}">
                         <sql:query var="rset_alimentoP">
-                            SELECT ap.ID_pz 
-                            FROM Alimenti_Personalizzati ap 
+                            SELECT ap.ID_pz
+                            FROM Alimenti_Personalizzati ap
                             WHERE ap.ID_alimento = ?
                             <sql:param value="${id_risorsa}" />
                         </sql:query>
@@ -107,12 +107,12 @@ import="java.sql.*" %>
                         </c:redirect>
                     </c:when>
 
-                    <%-- ALTRE PAGINE --%>
+           
+                    <%-- ALTRE PAGINE SENZA PARAMETRI (es. lista_richieste_pz.jsp) --%>
                     <c:otherwise>
-                        <c:redirect url="${pagina_dest}">
-                            <c:param name="id" value="${id_risorsa}" />
-                        </c:redirect>
+                        <c:redirect url="${pagina_dest}" />
                     </c:otherwise>
+
                 </c:choose>
             </c:when>
 
@@ -152,7 +152,7 @@ import="java.sql.*" %>
     <%-- 5. SEGNA TUTTE COME LETTE --%>
     <c:when test="${all_action == 'all_s_as_view' && not empty user.ID}">
         <sql:update>
-            UPDATE Notifiche SET ID_stato = 10 
+            UPDATE Notifiche SET ID_stato = 10
             WHERE ID_utente = ? AND ID_stato = 11
             <sql:param value="${user.ID}" />
         </sql:update>
