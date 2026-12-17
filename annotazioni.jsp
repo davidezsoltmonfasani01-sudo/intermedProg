@@ -36,7 +36,7 @@
         <c:set var="mittente" value="PZ"/>
         <c:choose>
             <c:when test="${user.ruolo == 'PZ'}">
-                <c:if test="${d_page_info.ID_pz != PZ.ID}">
+                <c:if test="${d_page_info.ID_pz != user.ID}">
                     <jsp:forward page="diario_mensile.jsp"/>
                 </c:if>
                 <sql:query var="destinatario">
