@@ -107,19 +107,15 @@ import="java.sql.*" %>
                                             <td>
                                                
                                                 <form action="a_notifiche.jsp" method="post" style="display:flex; gap:8px;">
-                                                    <input type="hidden" name="id" value="${n.ID_notifica}" />
-                                                    <input type="hidden" name="risorsa" value="${n.Risorsa}" />
-                                                       <input type="hidden" name="pagina" value="${n.Pagina}" />
+                                                    <input type="hidden" name="id_notifica" value="${n.ID_notifica}" />
                                                     <input type="hidden" name="vAll" value="${vAll}" />
-
                                                 <button class="card" type="submit" name="action" value="s_read" title="Segna come letto"
                                                  style="${n.ID_stato != '11' ? 'visibility: hidden;' : ''}"
                                                      ${n.ID_stato != '11' ? 'disabled' : ''}>
                                                     Segna come letto
                                                 </button>
                                                   
-                                                   
-
+                                        
                                                     <button class="card btn-icona" type="submit" name="action" value="delete" title="Elimina notifica">
                                                         <img src="delete.svg" alt="Elimina" width="32" height="32">
                                                     </button>

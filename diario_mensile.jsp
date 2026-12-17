@@ -3,7 +3,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
-<%@ include file="layout_top.jspf" %>
+
 <c:if test="${empty user}">
     <jsp:forward page="login.jsp"/>
 </c:if>
@@ -40,7 +40,7 @@
 <fmt:parseDate value="${annoSucc}-${meseSucc}-01" pattern="yyyy-M-dd" var="primoMeseSucc"/>
 <fmt:formatDate value="${primoMeseSucc}" pattern="MMMM" var="nomeMeseSucc" />
 <fmt:formatDate value="${primoMeseSucc}" pattern="yyyy-MM" var="ymSucc" />
-
+<%@ include file="layout_top.jspf" %>
 <tr valign="top">
     <td align="center">
 

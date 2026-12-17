@@ -1,0 +1,10 @@
+<c:if test="${not empty notif_destinatario && not empty notif_tipo && not empty notif_risorsa}">
+    <sql:update>
+        INSERT INTO Notifiche (ID_risorsa, ID_tipo, ID_stato, Data_ora, ID_utente)
+        VALUES (?, ?, 11, ?, ?)
+        <sql:param value="${notif_risorsa}" />
+        <sql:param value="${notif_tipo}" />
+        <sql:param value="${not empty notif_data ? notif_data : dateTime_oggi}" />
+        <sql:param value="${notif_destinatario}" />
+    </sql:update>
+</c:if>

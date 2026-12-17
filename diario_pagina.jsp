@@ -92,12 +92,14 @@
                     <h3>Peso: <small><fmt:formatNumber value="${d_info.Peso_giornaliero}" maxFractionDigits="1" groupingUsed="false" /></small></h3>
                 </th>
                 <th>
-                    <form method="POST" action="a_diario_pagina.jsp">
+                    <c:if test="${user.ruolo == 'PZ'}">
+                      <form method="POST" action="a_diario_pagina.jsp">
                         <input type="hidden" name="id_pagina" value="${d_info.ID_pagina}">
                         <input type="hidden" name="action" value="set_weight">
                         <input type="number" name="peso" step="0.1" min="0" max="500" value="${not empty d_info.Peso_giornaliero ? d_info.Peso_giornaliero : d_visita.peso}" required>
                         <input type="submit" value="aggiungi peso" class="submit-btn-small">
                     </form>
+                    </c:if>
                 </th>
                 <th>
                     <h3>BMI :
