@@ -4,7 +4,7 @@
         VALUES (?, ?, 11, ?, ?)
         <sql:param value="${notif_risorsa}" />
         <sql:param value="${notif_tipo}" />
-        <sql:param value="${not empty notif_data ? notif_data : dateTime_oggi}" />
+        <sql:param value="${dateTime_oggi}" />
         <sql:param value="${notif_destinatario}" />
     </sql:update>
 </c:if>
