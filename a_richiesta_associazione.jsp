@@ -13,7 +13,7 @@ import="java.sql.*" %>
 
 <c:choose>
     <c:when test="${not empty param.id_kc and not empty user.ID}">
-        
+
         <sql:query var="Controllo_kc">
             SELECT ID_kc, data_inizio
             FROM Associazioni_KC_PZ
@@ -28,18 +28,18 @@ import="java.sql.*" %>
                 <c:set var="errmsg" value="Il Kitchen Coach selezionato e' quello attuale." scope="request"/>
                 <jsp:forward page="kc_associato.jsp"/>
             </c:when>
-          
-          
+
+
             <c:when test="${Controllo_kc.rowCount > 0}">
-              	 <sql:query var="nome_kc">
-                  SELECT Nome, Cognome
-                  FROM Utenti
-                  WHERE ID = ?
-            	 <sql:param value="${param.id_kc}"/>
-       			 </sql:query>
-                <c:set var="errmsg" value="Hai gia' un Kitchen Coach associato. Per associare ${nome_kc.rows[0].Nome} ${nome_kc.rows[0].Cognome}, 
-                 devi prima disassociare quello attuale." scope="request"/>
-              	<c:set var="Id_kc_nuovo" value="${param.id_kc}" scope="request"/>
+                <sql:query var="nome_kc">
+                    SELECT Nome, Cognome
+                    FROM Utenti
+                    WHERE ID = ?
+                    <sql:param value="${param.id_kc}"/>
+                </sql:query>
+                <c:set var="errmsg" value="Hai gia' un Kitchen Coach associato. Per associare ${nome_kc.rows[0].Nome} ${nome_kc.rows[0].Cognome},
+                devi prima disassociare quello attuale." scope="request"/>
+                <c:set var="Id_kc_nuovo" value="${param.id_kc}" scope="request"/>
                 <jsp:forward page="kc_associato.jsp"/>
             </c:when>
 
@@ -51,15 +51,28 @@ import="java.sql.*" %>
                     <sql:param value="${param.id_kc}"/>
                     <sql:param value="${dateTime_oggi}"/>
                 </sql:update>
-              <sql:update var="righe_modificate">
+                <sql:update var="righe_modificate">
                     UPDATE Utenti
                     SET ID_stato = 2
                     WHERE ID = ?
                     <sql:param value="${user.ID}"/>
                 </sql:update>
-				
-         		<c:set target="${user}" property="ID_stato" value="${2}"/>
-				<c:set target="${user}" property="Stato" value="Attivo"/>
+                <sql:query var="rset_associazione">
+                    SELECT ID_associazione, ID_pz, ID_kc
+                    FROM Associazioni_KC_PZ
+                    WHERE ID_pz = ?
+                    AND data_fine IS NULL
+                    AND ID_stato = 2
+                    <sql:param value="${user.ID}"/>
+                </sql:query>
+
+                <c:set var="associazione" value="${rset_associazione.rows[0]}" />
+                <c:set var="notif_destinatario" value="${associazione.ID_kc}" scope="request" />
+                <c:set var="notif_tipo" value="10" scope="request" />
+                <c:set var="notif_risorsa" value="${associazione.ID_associazione}" scope="request" />
+                <%@ include file="notifiche_genera.jspf" %>
+                <c:set target="${user}" property="ID_stato" value="${2}"/>
+                <c:set target="${user}" property="Stato" value="Attivo"/>
                 <jsp:forward page="kc_associato.jsp"/>
             </c:otherwise>
         </c:choose>
