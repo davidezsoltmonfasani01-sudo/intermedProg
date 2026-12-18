@@ -1,0 +1,130 @@
+<%@ page session="true" 
+language="java" 
+contentType="text/html; charset=UTF-8" 
+import="java.sql.*" %> 
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/sql" prefix="sql" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
+<%@ taglib uri="http://it.unipv.bmilab.uploadtags"      prefix="upload" %>
+  
+
+  
+<c:choose>
+ <c:when test="${empty user || ( (user.Ruolo != 'PZ' || user.ID_stato != 2) && user.Ruolo != 'MN' )}">
+   <jsp:forward page="dispatch_home.jsp"/>
+  </c:when>
+  
+  <c:otherwise>
+<%@ include file="layout_top.jspf" %>  
+
+
+<sql:query var="rset_visite">
+    SELECT
+        Prenotazioni.ID_prenotazione,
+        Prenotazioni.Data_prenotazione,
+        Prenotazioni.Data_visita,
+        Stati.Stato,
+
+        (SELECT Nome
+         FROM Utenti
+         WHERE ID = Prenotazioni.ID_pz) AS nome_paziente,
+
+        (SELECT Cognome
+         FROM Utenti
+         WHERE ID = Prenotazioni.ID_pz) AS cognome_paziente,
+
+        (SELECT Nome
+         FROM Utenti
+         WHERE ID = Prenotazioni.ID_mn) AS nome_medico,
+
+        (SELECT Cognome
+         FROM Utenti
+         WHERE ID = Prenotazioni.ID_mn) AS cognome_medico
+
+    FROM Prenotazioni, Stati
+
+    WHERE Prenotazioni.ID_stato = Stati.ID_stato
+    AND (
+        ( ? = 'PZ' AND Prenotazioni.ID_pz = ? )
+        OR
+        ( ? = 'MN' AND Prenotazioni.ID_mn = ? )
+    )
+
+    ORDER BY Prenotazioni.Data_visita DESC
+
+    <sql:param value="${user.Ruolo}"/>
+    <sql:param value="${user.ID}"/>
+    <sql:param value="${user.Ruolo}"/>
+    <sql:param value="${user.ID}"/>
+</sql:query>
+        <tr>
+          
+          <td align="center" bgcolor="#f1f5f4">
+            
+            <br><br>
+            <h2>Le mie prenotazioni</h2>
+            <br>
+            
+            <c:choose>
+              <c:when test="${rset_visite.rowCount > 0}">
+                <div class="big-scrollable-table">
+                <table border="1" cellpadding="10">
+                  <tr>
+                    <th>Data Prenotazione</th>
+                    <th>Data Visita</th>
+                    <c:if test="${user.Ruolo == 'MN' }"> <th>Paziente</th> </c:if>
+                    <c:if test="${user.Ruolo == 'PZ' }"> <th>Medico Nutrizionista</th> </c:if>
+                    <th>Stato</th>
+                    <th>Dettaglio</th>
+                  </tr>
+                  
+                  <c:forEach var="visita" items="${rset_visite.rows}">
+                    
+                    <c:set var="classeRiga" value="" />
+                      <c:if test="${visita.Stato == 'Prenotazione cancellata' || visita.Stato == 'Prenotazione rifiutata'}">
+                          <c:set var="classeRiga" value="riga-terminata" />
+                      </c:if>
+                      <c:if test="${visita.Stato == 'Prenotazione completata'}">
+                          <c:set var="classeRiga" value="riga-attiva" />
+                      </c:if>
+
+                      <tr class="${classeRiga}">
+                      <td>${visita.Data_prenotazione}</td>
+                      <td>${visita.Data_visita}</td>
+<c:if test="${user.Ruolo == 'MN' }"> <td>${visita.nome_paziente}
+                          ${visita.cognome_paziente}
+                      </td> </c:if>
+<c:if test="${user.Ruolo == 'PZ' }"> <td>${visita.nome_medico}
+                          ${visita.cognome_medico}
+                      </td> </c:if>
+                      <td>${visita.Stato}</td>
+                      <td> 
+                        <a href="dettaglio_prenotazione.jsp?id_prenotazione=${visita.ID_prenotazione}">
+                            <img src="GoTo.svg" alt="Vai" height="40" width="50">
+                        </a>
+                      </td>
+                    </tr>
+                  </c:forEach>
+                </table>
+                </div>
+              </c:when>
+              
+              <c:otherwise>
+                <p>Non sono presenti prenotazioni</p>
+              </c:otherwise>
+            </c:choose>
+          <br><br>
+       </td>
+     </tr>
+
+   </c:otherwise>
+</c:choose>
+
+<%@ include file="layout_bottom.jspf" %>
+                   
+      
+      
+        
+
+        
