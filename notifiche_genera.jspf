@@ -1,10 +1,45 @@
+<%-- notifiche_genera.jspf --%>
 <c:if test="${not empty notif_destinatario && not empty notif_tipo && not empty notif_risorsa}">
-    <sql:update>
-        INSERT INTO Notifiche (ID_risorsa, ID_tipo, ID_stato, Data_ora, ID_utente)
-        VALUES (?, ?, 11, ?, ?)
-        <sql:param value="${notif_risorsa}" />
-        <sql:param value="${notif_tipo}" />
-        <sql:param value="${dateTime_oggi}" />
+
+    <%-- Verifica se esiste gia' una notifica NON LETTA (11) identica (Negli ultimo 15 minuti) --%>
+    <sql:query var="qDup">
+        SELECT ID_notifica
+        FROM Notifiche
+        WHERE ID_utente = ?
+          AND ID_tipo = ?
+          AND ID_risorsa = ?
+          AND ID_stato = 11
+          AND ABS(TIMESTAMPDIFF(MINUTE, Data_ora, ?)) < 15
+        LIMIT 1
         <sql:param value="${notif_destinatario}" />
-    </sql:update>
+        <sql:param value="${notif_tipo}" />
+        <sql:param value="${notif_risorsa}" />
+        <sql:dateParam value="${not empty notif_data ? notif_data : dateTime_oggi}" type="timestamp" />
+    </sql:query>
+
+    <c:choose>
+        <%-- Se esiste gia' non letta ed e' recente, aggiorna solo Data_ora generala una nuova --%>
+        <c:when test="${not empty qDup.rows}">
+            <sql:update>
+                UPDATE Notifiche
+                SET Data_ora = ?
+                WHERE ID_notifica = ?
+                <sql:dateParam value="${not empty notif_data ? notif_data : dateTime_oggi}" type="timestamp" />
+                <sql:param value="${qDup.rows[0].ID_notifica}" />
+            </sql:update>
+        </c:when>
+
+        <%-- Altrimenti inserisce la nuova notifica --%>
+        <c:otherwise>
+            <sql:update>
+                INSERT INTO Notifiche (ID_risorsa, ID_tipo, ID_stato, Data_ora, ID_utente)
+                VALUES (?, ?, 11, ?, ?)
+                <sql:param value="${notif_risorsa}" />
+                <sql:param value="${notif_tipo}" />
+                <sql:dateParam value="${not empty notif_data ? notif_data : dateTime_oggi}" type="timestamp" />
+                <sql:param value="${notif_destinatario}" />
+            </sql:update>
+        </c:otherwise>
+    </c:choose>
+
 </c:if>
