@@ -50,7 +50,7 @@ import="java.sql.*" %>
         
         
         <tr>
-            <td align="center" bgcolor="#f1f5f4">
+            <td colspan="2" align="center" bgcolor="#f1f5f4">
 
                 <br><br>
 
@@ -125,6 +125,21 @@ import="java.sql.*" %>
         Visite con Referti
     </a>
 											</div>
+                                        <br> <br>
+      				<c:set var="ID_utente" value="${pz.ID}" />
+      				<c:set var="fotoTarget" value="info_paziente.jsp" />
+      				<c:set var="nomeParametroId" value="id_paziente" />
+      				<c:set var="valoreId" value="${param.id_paziente}" />
+      				<c:set var="fotoUtenteId" value="${pz.ID}" />
+      				<c:if test="${not empty param.id_associazione}">
+      					<c:set var="fotoParametroExtra" value="id_associazione" />
+      					<c:set var="fotoValoreExtra" value="${param.id_associazione}" />
+      				</c:if>
+                    <c:if test="${not empty param.id_prenotazione}">
+      					<c:set var="fotoParametroExtra_2" value="id_prenotazione" />
+      					<c:set var="fotoValoreExtra_2" value="${param.id_prenotazione}" />
+      				</c:if>                                 
+      				<%@ include file="foto_dinamiche.jspf" %>
                                         </c:when>
                                         <c:when test="${rset_ass.rowCount == 0 && user.Ruolo == 'KC' }">
                                         <sql:query var="rset_ass_fine">
@@ -162,6 +177,7 @@ import="java.sql.*" %>
                                                         </tr>
                                                     </table>
                                                 </fieldset>
+                                              
                                       </c:when>    
                                       </c:choose>          
                                             </td>
@@ -184,7 +200,7 @@ import="java.sql.*" %>
                                 </td>
                             </tr>
                         </table>
-
+					
                     </c:when>
 
                     <c:otherwise>
