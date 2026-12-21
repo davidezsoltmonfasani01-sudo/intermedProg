@@ -50,13 +50,35 @@ import="java.sql.*" %>
         OR
         ( ? = 'MN' AND Prenotazioni.ID_mn = ? )
     )
-
-    ORDER BY Prenotazioni.Data_visita DESC
-
     <sql:param value="${user.Ruolo}"/>
     <sql:param value="${user.ID}"/>
     <sql:param value="${user.Ruolo}"/>
     <sql:param value="${user.ID}"/>
+  	
+  <c:if test="${ not empty param.scelta_stato}">
+    AND Prenotazioni.ID_stato = ? <sql:param value="${param.scelta_stato}"/> </c:if>
+  
+  HAVING ( 
+  <c:if test="${user.Ruolo == 'MN'}">
+ LOWER(nome_paziente) LIKE LOWER(?) OR
+ LOWER(cognome_paziente) LIKE LOWER(?) OR
+ LOWER(CONCAT(nome_paziente, ' ', cognome_paziente)) LIKE LOWER(?) OR
+ LOWER(CONCAT(cognome_paziente, ' ', nome_paziente)) LIKE LOWER(?) )
+ <sql:param value="%${param.cerca}%"/>
+ <sql:param value="%${param.cerca}%"/> 
+ <sql:param value="%${param.cerca}%"/>
+ <sql:param value="%${param.cerca}%"/> </c:if>
+ <c:if test="${user.Ruolo == 'PZ'}">
+ LOWER(nome_medico) LIKE LOWER(?) OR
+ LOWER(cognome_medico) LIKE LOWER(?) OR
+ LOWER(CONCAT(nome_medico, ' ', cognome_medico)) LIKE LOWER(?) OR
+ LOWER(CONCAT(cognome_medico, ' ', nome_medico)) LIKE LOWER(?) )
+ <sql:param value="%${param.cerca}%"/>
+ <sql:param value="%${param.cerca}%"/> 
+ <sql:param value="%${param.cerca}%"/>
+ <sql:param value="%${param.cerca}%"/> </c:if>
+ 
+ ORDER BY Prenotazioni.Data_visita DESC
 </sql:query>
         <tr>
           
@@ -64,17 +86,50 @@ import="java.sql.*" %>
             
             <br><br>
             <h2>Le mie prenotazioni</h2>
-            <br>
+             <br>
+
+                <form action="lista_prenotazioni.jsp" method="get">
+
+                    <input type="text"
+                           name="cerca"
+                           size="35"
+                           placeholder="Cerca per nome e/o cognome"
+                           value="${param.cerca}"
+                           onchange="this.form.submit()">
+                    <a href="lista_prenotazioni.jsp" class="submit-btn-small">Mostra tutti</a>
+					<br><br>
+                  <label>
+                  <input type="radio" name="scelta_stato" value="4" ${param.scelta_stato == '4' ? 'checked' : ''} onchange="this.form.submit()">
+                  Attiva
+                </label>
+                <label>
+                  <input type="radio" name="scelta_stato" value="5" ${param.scelta_stato == '5' ? 'checked' : ''} onchange="this.form.submit()">
+				 Annullata
+                  </label>
+                  <label>
+                  <input type="radio" name="scelta_stato" value="6" ${param.scelta_stato == '6' ? 'checked' : ''} onchange="this.form.submit()">
+                  Rifiutata
+                </label>
+                <label>
+                  <input type="radio" name="scelta_stato" value="12" ${param.scelta_stato == '12' ? 'checked' : ''} onchange="this.form.submit()">
+                  Attesa
+                </label>
+                <label>
+                  <input type="radio" name="scelta_stato" value="15" ${param.scelta_stato == '15' ? 'checked' : ''} onchange="this.form.submit()">
+                  Completata
+                </label>
+                </form>
+
+                <br><br>
             
-            <c:choose>
-              <c:when test="${rset_visite.rowCount > 0}">
+            
                 <div class="big-scrollable-table">
                 <table border="1" cellpadding="10">
                   <tr>
                     <th>Data Prenotazione</th>
                     <th>Data Visita</th>
-                    <th>Paziente</th>
-                    <th>Medico</th>
+                    <c:if test="${user.Ruolo == 'MN' }"> <th>Paziente</th> </c:if>
+                    <c:if test="${user.Ruolo == 'PZ' }"> <th>Medico Nutrizionista</th> </c:if>
                     <th>Stato</th>
                     <th>Dettaglio</th>
                   </tr>
@@ -82,22 +137,25 @@ import="java.sql.*" %>
                   <c:forEach var="visita" items="${rset_visite.rows}">
                     
                     <c:set var="classeRiga" value="" />
-                      <c:if test="${visita.Stato == 'Prenotazione cancellata' || visita.Stato == 'Prenotazione rifiutata'}">
+                      <c:if test="${visita.Stato == 'Prenotazione cancellata' || visita.Stato == 'Prenotazione rifiutata' || visita.Stato == 'Prenotazione annullata'}">
                           <c:set var="classeRiga" value="riga-terminata" />
                       </c:if>
-                      <c:if test="${visita.Stato == 'Prenotazione completata'}">
+                      <c:if test="${visita.Stato == 'Prenotazione attiva'}">
                           <c:set var="classeRiga" value="riga-attiva" />
+                      </c:if>
+                      <c:if test="${visita.Stato == 'Prenotazione in attesa'}">
+                          <c:set var="classeRiga" value="riga-attesa" />
                       </c:if>
 
                       <tr class="${classeRiga}">
                       <td>${visita.Data_prenotazione}</td>
                       <td>${visita.Data_visita}</td>
-                      <td>${visita.nome_paziente}
+<c:if test="${user.Ruolo == 'MN' }"> <td>${visita.nome_paziente}
                           ${visita.cognome_paziente}
-                      </td>
-                      <td>${visita.nome_medico}
+                      </td> </c:if>
+<c:if test="${user.Ruolo == 'PZ' }"> <td>${visita.nome_medico}
                           ${visita.cognome_medico}
-                      </td>
+                      </td> </c:if>
                       <td>${visita.Stato}</td>
                       <td> 
                         <a href="dettaglio_prenotazione.jsp?id_prenotazione=${visita.ID_prenotazione}">
@@ -106,23 +164,22 @@ import="java.sql.*" %>
                       </td>
                     </tr>
                   </c:forEach>
+                  <c:if test="${rset_visite.rowCount == 0}">
+                        <tr>
+                            <td colspan="8">
+                                <p>Non sono presenti prenotazioni</p>
+                            </td>
+                        </tr>
+                    </c:if>
                 </table>
                 </div>
-              </c:when>
-              
-              <c:otherwise>
-                <p>Non sono presenti prenotazioni</p>
-              </c:otherwise>
-            </c:choose>
           <br><br>
        </td>
      </tr>
-
-   </c:otherwise>
+</c:otherwise>
 </c:choose>
-
 <%@ include file="layout_bottom.jspf" %>
-                   
+
       
       
         
