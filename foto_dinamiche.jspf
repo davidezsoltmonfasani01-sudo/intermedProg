@@ -1,0 +1,109 @@
+<c:set var="fotoTargetEffettivo"
+       value="${empty fotoTarget ? pageContext.request.servletPath : fotoTarget}" />
+<c:set var="nomeParametroIdEffettivo"
+       value="${empty nomeParametroId ? 'ID_utente' : nomeParametroId}" />
+<c:set var="valoreIdEffettivo"
+       value="${empty valoreId ? ID_utente : valoreId}" />
+<c:set var="fotoUtenteIdEffettivo"
+       value="${empty fotoUtenteId ? ID_utente : fotoUtenteId}" />
+
+<sql:query var="Fotobook">
+    SELECT ID_foto, Percorso_file, Didascalia, Data_caricamento
+    FROM Foto_Fotobook
+    WHERE ID_utente = ?
+    ORDER BY Data_caricamento DESC, ID_foto DESC
+    <sql:param value="${fotoUtenteIdEffettivo}" />
+</sql:query>
+
+<%
+    int indiceRichiesto = 0;
+    String parametroIndice = request.getParameter("foto");
+    if (parametroIndice != null) {
+        try {
+            indiceRichiesto = Integer.parseInt(parametroIndice);
+        } catch (NumberFormatException e) {
+            indiceRichiesto = -1;
+        }
+    }
+    pageContext.setAttribute("indiceRichiesto", indiceRichiesto);
+%>
+
+<section class="share-section fotobook-list foto-dinamiche-list" aria-label="Condivisione foto nel fotobook">
+        <c:choose>
+            <c:when test="${Fotobook.rowCount == 0}">
+                <p>Non ci sono ancora foto.</p>
+            </c:when>
+            <c:otherwise>
+                <c:set var="indiceCorrente" value="0" />
+                <c:if test="${indiceRichiesto >= 0 and indiceRichiesto < Fotobook.rowCount}">
+                    <c:set var="indiceCorrente" value="${indiceRichiesto}" />
+                </c:if>
+
+                <c:forEach var="foto" items="${Fotobook.rows}" varStatus="st">
+                    <c:if test="${st.index == indiceCorrente}">
+                        <article class="post-card">
+                            <div class="fotobook-stage">
+                                <c:if test="${Fotobook.rowCount > 1}">
+                                    <c:choose>
+                                        <c:when test="${st.first}">
+                                            <c:set var="indicePrecedente" value="${Fotobook.rowCount - 1}" />
+                                        </c:when>
+                                        <c:otherwise>
+                                            <c:set var="indicePrecedente" value="${st.index - 1}" />
+                                        </c:otherwise>
+                                    </c:choose>
+                                    <c:choose>
+                                        <c:when test="${st.last}">
+                                            <c:set var="indiceSuccessivo" value="0" />
+                                        </c:when>
+                                        <c:otherwise>
+                                            <c:set var="indiceSuccessivo" value="${st.index + 1}" />
+                                        </c:otherwise>
+                                    </c:choose>
+
+                                    <c:url var="urlPrecedente" value="${fotoTargetEffettivo}">
+                                        <c:param name="${nomeParametroIdEffettivo}" value="${valoreIdEffettivo}" />
+                                        <c:param name="foto" value="${indicePrecedente}" />
+                                        <c:if test="${not empty fotoParametroExtra}">
+                                            <c:param name="${fotoParametroExtra}" value="${fotoValoreExtra}" />
+                                        </c:if>
+                                        <c:if test="${not empty fotoParametroExtra_2}">
+                                            <c:param name="${fotoParametroExtra_2}" value="${fotoValoreExtra_2}" />
+                                        </c:if>
+                                    </c:url>
+                                    <c:url var="urlSuccessiva" value="${fotoTargetEffettivo}">
+                                        <c:param name="${nomeParametroIdEffettivo}" value="${valoreIdEffettivo}" />
+                                        <c:param name="foto" value="${indiceSuccessivo}" />
+                                        <c:if test="${not empty fotoParametroExtra}">
+                                            <c:param name="${fotoParametroExtra}" value="${fotoValoreExtra}" />
+                                        </c:if>
+                                         <c:if test="${not empty fotoParametroExtra_2}">
+                                            <c:param name="${fotoParametroExtra_2}" value="${fotoValoreExtra_2}" />
+                                        </c:if>
+                                    </c:url>
+
+                                    <a class="fotobook-arrow fotobook-arrow-prev"
+                                       href="${urlPrecedente}" style="text-decoration: none;"
+                                       aria-label="Foto precedente">&#8249;</a>
+                                </c:if>
+
+                                <img class="post-image"
+                                     src="<c:out value='${foto.Percorso_file}' />"
+                                     alt="Foto condivisa">
+
+                                <c:if test="${Fotobook.rowCount > 1}">
+                                    <a class="fotobook-arrow fotobook-arrow-next"
+                                       href="${urlSuccessiva}" style="text-decoration: none;"
+                                       aria-label="Foto successiva">&#8250;</a>
+                                </c:if>
+                            </div>
+                            <div class="post-details">
+                                <p class="post-date"><fmt:formatDate value="${foto.Data_caricamento}" pattern="d MMMM yyyy" /></p>
+                                <p class="post-caption"><c:out value="${foto.Didascalia}" /></p>
+                            </div>
+                        </article>
+                    </c:if>
+                </c:forEach>
+            </c:otherwise>
+        </c:choose>
+</section>

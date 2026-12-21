@@ -1166,8 +1166,59 @@ table.maxwidth {
 
 .post-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), min(100%, 340px)));
+    justify-content: center;
     gap: 22px;
+}
+
+.fotobook-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), min(100%, 340px)));
+    justify-content: center;
+    gap: 22px;
+}
+
+.foto-dinamiche-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), min(100%, 520px)));
+    justify-content: center;
+    gap: 22px;
+}
+
+.fotobook-stage {
+    position: relative;
+}
+
+.fotobook-stage .fotobook-arrow {
+    position: absolute;
+    z-index: 1;
+    top: 50%;
+    display: grid;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    place-items: center;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: rgba(18, 79, 73, 0.85);
+    color: #fff;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.fotobook-stage .fotobook-arrow:hover,
+.fotobook-stage .fotobook-arrow:focus-visible {
+    background: #124f49;
+}
+
+.fotobook-stage .fotobook-arrow-prev {
+    left: 10px;
+}
+
+.fotobook-stage .fotobook-arrow-next {
+    right: 10px;
 }
 
 .post-card {
@@ -1199,8 +1250,12 @@ table.maxwidth {
 
 .post-caption {
     min-height: 42px;
+    max-height: 6em;
     margin: 0 0 14px;
     line-height: 1.5;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
 }
 
 .delete-button {
@@ -1217,6 +1272,5 @@ table.maxwidth {
 .delete-button:focus-visible {
     background: #812c2c;
 }
-
 
 

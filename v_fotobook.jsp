@@ -21,17 +21,17 @@
                             <p>Carica qui le tue foto da condividere</p>
                         </header>
                         
-                        <form action="a_gestione_foto.jsp" method="post">
+                        <form action="a_gestione_foto.jsp?action=upload" method="post" enctype="multipart/form-data">
                         <section class="share-box" aria-labelledby="share-title">
                             <h3 class="share-title" id="share-title">Condividi una foto</h3>
                             <div class="share-fields">
                                 <label class="share-field" for="photo-file">
                                     Scegli una foto
-                                    <input  type="file" name="form_foto" required>
+                                    <input  type="file" name="form_foto"  class="submit-btn" required>
                                 </label>
                                 <label class="share-field" for="photo-caption">
                                     Didascalia
-                                    <textarea id="photo-caption" rows="2"
+                                    <textarea name="didascalia" rows="2"
                                         placeholder="Scrivi qualcosa sulla tua foto..."></textarea>
                                 </label>
                                 <input type="hidden" name="user_id" value="${user.ID}" >
@@ -41,7 +41,7 @@
                         </section>
                         </form>
 
-                        <sql:query var="rset_Foto">
+                        <sql:query var="rset_foto">
                             SELECT ID_foto, Percorso_file, Didascalia, Data_caricamento
                             FROM Foto_Fotobook, Utenti
                             WHERE Utenti.ID=ID_utente
@@ -51,17 +51,17 @@
                         </sql:query>
                         
                         <c:choose>
-                        <c:when test="${rset_foto.rowcount > 0}">
-                       	<section class="post-list" aria-label="Foto condivise dagli utenti">
+                        <c:when test="${rset_foto.rowCount > 0}">
+                       	<section class="post-list" aria-label="Foto condivise dall' utente">
                         <c:forEach var="foto" items="${rset_foto.rows}">
                         
                             <article class="post-card">
                                 <img class="post-image" src="${foto.Percorso_file}"
                                     alt="Foto caricata dall'utente">
-                                <form action="a_gestione_foto.jsp" method="post">
+                                <form action="a_gestione_foto.jsp" method="post" onsubmit="return confirm('Vuoi eliminare definitivamente questo post?');">
                                     <input type="hidden" name="foto_id" value="${foto.ID_foto}">
                                     <div class="post-details">
-                                    <p class="post-date">${foto.Data_caricamento}</p>
+                                    <p class="post-date"><fmt:formatDate value="${foto.Data_caricamento}" pattern="d MMMM yyyy" /></p>
                                     <p class="post-caption">${foto.Didascalia}</p>
                                     <input class="delete-button" type="submit" name="action" value="elimina" alt="Elimina foto">
                                 </div>
