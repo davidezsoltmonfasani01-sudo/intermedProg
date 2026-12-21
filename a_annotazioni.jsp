@@ -10,6 +10,27 @@
 
     <c:when test="${param.azione == 'nuova'}">
         <c:if test="${not empty param.nuovo_testo}">
+
+            <c:choose>
+                <c:when test="${user.ruolo == 'KC'}">
+                    <%@ include file="check_kc.jspf" %>
+                    <c:set var="notif_destinatario" value="${associazione_KC_PZ.rows[0].ID_pz} "  scope="request"/>
+                </c:when>
+                <c:when test="${user.ruolo == 'PZ'}">
+                    <sql:query var="rset_destinatario">
+                        SELECT ID_kc
+                        FROM Associazioni_KC_PZ
+                        WHERE ID_pz = ?
+                        AND data_fine IS NULL
+                        AND ID_stato = 2
+                        <sql:param value="${user.ID}" />
+                    </sql:query>
+                    <c:set var="notif_destinatario" value="${rset_destinatario.rows[0].ID_kc}" scope="request" />
+                </c:when>
+                <c:otherwise>
+                    <Jsp:forward page="dispatch_home.jsp"/>
+                </c:otherwise>
+            </c:choose>
             <sql:update>
                 INSERT INTO Annotazioni_Diario (ID_pagina, ID_Scrittore, Testo, Data_Creazione)
                 VALUES (?, ?, ?, ?)
@@ -18,19 +39,35 @@
                 <sql:param value="${param.nuovo_testo}" />
                 <sql:param value="${dateTime_oggi}" />
             </sql:update>
-            <sql:update>
-                INSERT INTO Notifiche ( ID_risorsa, ID_tipo, ID_stato, Data_Ora, ID_utente)
-                VALUES (?, 4, 11, ?,?)
-                <sql:param value="${param.id_pagina}" />
-                <sql:param value="${dateTime_oggi}" />
-                <sql:param value="${param.destinatario}" />
-            </sql:update>
+            <c:set var="notif_tipo" value="6" scope="request" />
+            <c:set var="notif_risorsa" value="${param.id_pagina}" scope="request" />
+            <%@ include file="notifiche_genera.jspf" %>
         </c:if>
     </c:when>
 
 
     <c:when test="${param.azione == 'salva'}">
         <c:if test="${not empty param.nuovo_testo}">
+            <c:choose>
+                <c:when test="${user.ruolo == 'KC'}">
+                    <%@ include file="check_kc.jspf" %>
+                    <c:set var="notif_destinatario" value="${associazione_KC_PZ.rows[0].ID_pz} "  scope="request"/>
+                </c:when>
+                <c:when test="${user.ruolo == 'PZ'}">
+                    <sql:query var="rset_destinatario">
+                        SELECT ID_kc
+                        FROM Associazioni_KC_PZ
+                        WHERE ID_pz = ?
+                        AND data_fine IS NULL
+                        AND ID_stato = 2
+                        <sql:param value="${user.ID}" />
+                    </sql:query>
+                    <c:set var="notif_destinatario" value="${rset_destinatario.rows[0].ID_kc}" scope="request" />
+                </c:when>
+                <c:otherwise>
+                    <Jsp:forward page="dispatch_home.jsp"/>
+                </c:otherwise>
+            </c:choose>
             <sql:update>
                 UPDATE Annotazioni_Diario
                 SET Testo = ?, Data_ultima_modifica = ?
@@ -39,13 +76,9 @@
                 <sql:param value="${dateTime_oggi}" />
                 <sql:param value="${param.id_annotazione}" />
             </sql:update>
-            <sql:update>
-                INSERT INTO Notifiche ( ID_risorsa, ID_tipo, ID_stato, Data_Ora, ID_utente)
-                VALUES (?, 5, 11, ?,?)
-                <sql:param value="${param.id_pagina}" />
-                <sql:param value="${dateTime_oggi}" />
-                <sql:param value="${param.destinatario}" />
-            </sql:update>
+           <c:set var="notif_tipo" value="7" scope="request" />
+            <c:set var="notif_risorsa" value="${param.id_pagina}" scope="request" />
+            <%@ include file="notifiche_genera.jspf" %>
         </c:if>
     </c:when>
 </c:choose>
