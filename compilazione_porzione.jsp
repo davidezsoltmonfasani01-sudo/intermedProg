@@ -40,31 +40,11 @@
         </sql:query>
         <c:set var="alimento" value="${alimento.rows[0]}"/>
 
-        <c:set var="kcal_carb" value="${(empty alimento.glucidi ? 0 : alimento.glucidi) * 4}"/>
-        <c:set var="kcal_grassi" value="${(empty alimento.lipidi ? 0 : alimento.lipidi) * 9}"/>
-        <c:set var="kcal_proteine" value="${(empty alimento.proteine ? 0 : alimento.proteine) * 4}"/>
-        <c:set var="kcal_tot_macro" value="${kcal_carb + kcal_grassi + kcal_proteine}"/>
-
-        <fmt:setLocale value="en_US" />
-
-        <c:choose>
-            <c:when test="${kcal_tot_macro > 0}">
-                <c:set var="per_carb" value="${kcal_carb * 100 / kcal_tot_macro}"/>
-                <c:set var="per_grassi" value="${kcal_grassi * 100 / kcal_tot_macro}"/>
-                <c:set var="per_proteine" value="${kcal_proteine * 100 / kcal_tot_macro}"/>
-            </c:when>
-            <c:otherwise>
-                <c:set var="per_carb" value="0"/>
-                <c:set var="per_grassi" value="0"/>
-                <c:set var="per_proteine" value="0"/>
-            </c:otherwise>
-        </c:choose>
-
-        <fmt:formatNumber value="${per_carb}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" var="carb_fmt" />
-        <fmt:formatNumber value="${per_grassi}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" var="grassi_fmt" />
-        <fmt:formatNumber value="${per_proteine}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" var="proteine_fmt" />
 
         <c:set var="qta" value="${empty param.quantita ? 100 : param.quantita}" />
+        <c:set var="macro_carb" value="${alimento.glucidi}" />
+        <c:set var="macro_grassi" value="${alimento.lipidi}" />
+        <c:set var="macro_proteine" value="${alimento.proteine}" />
 
         <tr>
             <td align="center">
@@ -76,27 +56,8 @@
                 <br>
                 <h3>${alimento.alimento}</h3>
 
-                <div style="width: 90%; max-width: 600px; margin: 12px auto 20px auto;">
-                    <div class="legenda-pb">
-                        <div class="legenda-pb-item txt-carb"><span class="dot bg-carb"></span> Carb. (${carb_fmt}%)</div>
-                        <div class="legenda-pb-item txt-grassi"><span class="dot bg-grassi"></span> Grassi (${grassi_fmt}%)</div>
-                        <div class="legenda-pb-item txt-proteine"><span class="dot bg-proteine"></span> Proteine (${proteine_fmt}%)</div>
-                    </div>
 
-                    <div class="progress-bar">
-                        <c:if test="${kcal_tot_macro > 0}">
-                            <c:if test="${per_carb > 0}">
-                                <div class="bg-carb" style="width: ${carb_fmt}%;"></div>
-                            </c:if>
-                            <c:if test="${per_grassi > 0}">
-                                <div class="bg-grassi" style="width: ${grassi_fmt}%;"></div>
-                            </c:if>
-                            <c:if test="${per_proteine > 0}">
-                                <div class="bg-proteine" style="width: ${proteine_fmt}%;"></div>
-                            </c:if>
-                        </c:if>
-                    </div>
-                </div>
+                <%@ include file="barra_macro.jspf" %>
 
                 <h5>Valori per 100 ${alimento.liquido ? 'ml' : 'g'}</h5>
                 <table class="header-table" style="width: 90%; max-width: 600px; margin: 0 auto 24px auto;">
@@ -165,20 +126,18 @@
                                 <fmt:formatNumber value="${alimento.glucidi * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
                             </td>
                         </tr>
-                        <tr>
-                            <td colspan="4" class="text-center">
-                                <form action="a_diario_pagina.jsp" method="POST" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; margin: 8px 0;">
-                                    <input type="hidden" id="action" name="action" value="insert_porzione">
-                                    <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
-                                    <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
-                                    <input type="hidden" id="id_alimento" name="id_alimento" value="${param.id_alimento}">
-                                    <input type="hidden" id="quantita" name="quantita" value="${qta}">
-                                    <input type="submit" class="submit-btn-small" value="Conferma">
-                                </form>
-                            </td>
-                        </tr>
                     </tbody>
                 </table>
+                
+                <form action="a_diario_pagina.jsp" method="POST" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; margin: 8px 0;">
+                    <input type="hidden" id="action" name="action" value="insert_porzione">
+                    <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
+                    <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
+                    <input type="hidden" id="id_alimento" name="id_alimento" value="${param.id_alimento}">
+                    <input type="hidden" id="quantita" name="quantita" value="${qta}">
+                    <input type="submit" class="submit-btn-small" value="Conferma">
+                </form>
+
 
             </td>
         </tr>

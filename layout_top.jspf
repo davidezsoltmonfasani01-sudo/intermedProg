@@ -113,6 +113,7 @@
                             <c:if test= "${visite.rows[0].n_visite >0}">
                               <a href="lista_visite.jsp">Elenco Visite</a>
                               <a href="diario_mensile.jsp">Diario Alimentare</a>
+                              <a href="v_fotobook.jsp">Fotobook</a>
                             </c:if>
                           </c:when>
                           <c:when test="${ user.ID_stato == 3}">
@@ -128,11 +129,13 @@
                       <c:when  test="${user.ruolo == 'KC'}">
                         <a href="lista_pazienti.jsp">Lista Dei Pazienti</a>
                         <a href="compilazione_scheda_professionale.jsp">Modifica Scheda Professionale</a>
+                        <a href="v_fotobook.jsp">Fotobook</a>
                       </c:when>
                       <c:when  test="${user.ruolo == 'MN'}">
                         <a href="lista_visite_mn.jsp" >Elenco Visite</a>
                         <a href="lista_prenotazioni.jsp" >Elenco Prenotazioni</a>
                         <a href="compilazione_scheda_professionale.jsp" >Scheda Professionale</a>
+                        <a href="v_fotobook.jsp">Fotobook</a>
                       </c:when>
                       <c:when  test="${user.ruolo == 'DS'}">
                         <a href="statistiche.jsp" >Statistiche</a>
@@ -162,3 +165,12 @@
             </td>
           </tr>
         </thead>
+
+        <c:if test="${not empty errmsg}">
+          <br>
+          <tr>
+            <td align="center">
+              <span style="color:red;"><b>${errmsg}</b></span><br/>
+            </td>
+          </tr>
+        </c:if>
