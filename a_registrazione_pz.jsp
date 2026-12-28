@@ -65,7 +65,7 @@ empty param.username}">
   </sql:query>
 
   <c:if test="${not empty qNuovoPz.rows && not empty qDs.rows}">
-    <c:set var="notif_tipo" value="13" scope="request" />
+    <c:set var="notif_tipo" value="15" scope="request" />
     <c:set var="notif_risorsa" value="${qNuovoPz.rows[0].ID}" scope="request" />
     <c:forEach var="DS" items="${qDs.rows}">
       <c:set var="notif_destinatario" value="${DS.ID}" scope="request" />

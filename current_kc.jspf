@@ -1,0 +1,9 @@
+<sql:query var="rset_current_ID_kc">
+    SELECT ID_kc
+    FROM Associazioni_KC_PZ
+    WHERE ID_pz = ?
+    AND data_fine IS NULL
+    AND ID_stato = 2
+    <sql:param value="${user.ID}" />
+</sql:query>
+<c:set var="current_ID_KC" value="${rset_current_kc.rows[0].ID_kc}"/>

@@ -17,15 +17,8 @@
                     <c:set var="notif_destinatario" value="${associazione_KC_PZ.rows[0].ID_pz} "  scope="request"/>
                 </c:when>
                 <c:when test="${user.ruolo == 'PZ'}">
-                    <sql:query var="rset_destinatario">
-                        SELECT ID_kc
-                        FROM Associazioni_KC_PZ
-                        WHERE ID_pz = ?
-                        AND data_fine IS NULL
-                        AND ID_stato = 2
-                        <sql:param value="${user.ID}" />
-                    </sql:query>
-                    <c:set var="notif_destinatario" value="${rset_destinatario.rows[0].ID_kc}" scope="request" />
+                    <%@ include file="current_kc.jspf" %>
+                    <c:set var="notif_destinatario" value="${current_ID_KC}" scope="request" />
                 </c:when>
                 <c:otherwise>
                     <Jsp:forward page="dispatch_home.jsp"/>
@@ -54,15 +47,8 @@
                     <c:set var="notif_destinatario" value="${associazione_KC_PZ.rows[0].ID_pz} "  scope="request"/>
                 </c:when>
                 <c:when test="${user.ruolo == 'PZ'}">
-                    <sql:query var="rset_destinatario">
-                        SELECT ID_kc
-                        FROM Associazioni_KC_PZ
-                        WHERE ID_pz = ?
-                        AND data_fine IS NULL
-                        AND ID_stato = 2
-                        <sql:param value="${user.ID}" />
-                    </sql:query>
-                    <c:set var="notif_destinatario" value="${rset_destinatario.rows[0].ID_kc}" scope="request" />
+                    <%@ include file="current_kc.jspf" %>
+                    <c:set var="notif_destinatario" value="${current_ID_KC}" scope="request" />
                 </c:when>
                 <c:otherwise>
                     <Jsp:forward page="dispatch_home.jsp"/>
@@ -76,7 +62,7 @@
                 <sql:param value="${dateTime_oggi}" />
                 <sql:param value="${param.id_annotazione}" />
             </sql:update>
-           <c:set var="notif_tipo" value="7" scope="request" />
+            <c:set var="notif_tipo" value="7" scope="request" />
             <c:set var="notif_risorsa" value="${param.id_pagina}" scope="request" />
             <%@ include file="notifiche_genera.jspf" %>
         </c:if>
