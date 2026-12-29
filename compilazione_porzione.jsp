@@ -10,12 +10,14 @@
 <c:choose>
 
     <c:when test="${empty user || user.Ruolo != 'PZ'}">
-        <jsp:forward page="login.jsp"/>
+        <c:set var="errmsg" value="Accesso negato" scope="request"/>
+        <jsp:forward page="dispatch_home.jsp"/>
     </c:when>
 
     <c:otherwise>
         <c:if test="${empty param.id_tipo_pasto || empty param.id_pagina || empty param.id_alimento}">
-            <jsp:forward page="pagina_diario.jsp"/>
+            <c:set var="errmsg" value="Parametri mancanti per compilare la porzione" scope="request"/>
+            <jsp:forward page="diario_pagina.jsp"/>
         </c:if>
 
         <sql:query var="info_pasto">
@@ -28,18 +30,37 @@
             SELECT p.Data_pagina
             FROM Pagine_Diario p
             WHERE p.id_pagina = ?
+            and p.ID_pz = ?
             <sql:param value="${param.id_pagina}"/>
+            <sql:param value="${user.ID}"/>
         </sql:query>
+        <c:if test="${empty data_pagina.rows}">
+            <c:set var="errmsg" value="Parametri errati per compilare la porzione, pagina indicata inesistente o non di tuo possesso" scope="request"/>
+            <jsp:forward page="diario_pagina.jsp"/>
+        </c:if>
         <fmt:parseDate value="${data_pagina.rows[0].Data_pagina}" pattern="yyyy-MM-dd" var="page_date" />
 
-        <sql:query var="alimento">
-            SELECT *
-            FROM Alimenti
-            WHERE id = ?
+        <sql:query var="check_alimento">
+            SELECT a.*
+            FROM Alimenti a
+            LEFT JOIN Alimenti_Personalizzati ap ON a.id = ap.id_alimento
+            WHERE a.id = ?
+            AND (
+            a.personalizzato = 0
+            OR (a.personalizzato = 1 AND ap.ID_pz = ? AND ap.ID_stato = 19 AND ap.data_approvazione IS NOT NULL)
+            )
             <sql:param value="${param.id_alimento}"/>
+            <sql:param value="${user.ID}"/>
         </sql:query>
-        <c:set var="alimento" value="${alimento.rows[0]}"/>
 
+        <c:if test="${empty check_alimento.rows}">
+            <c:set var="errmsg" value="Alimento non trovato o non utilizzabile." scope="request"/>
+            <jsp:forward page="lista_alimenti.jsp">
+                <jsp:param name="id_tipo_pasto" value="${param.id_tipo_pasto}"/>
+                <jsp:param name="id_pagina" value="${param.id_pagina}"/>
+            </jsp:forward>
+        </c:if>
+        <c:set var="alimento" value="${check_alimento.rows[0]}"/>
 
         <c:set var="qta" value="${empty param.quantita ? 100 : param.quantita}" />
 
@@ -53,9 +74,15 @@
                         <h1>Inserimento porzione</h1>
                         <h4>${info_pasto.rows[0].Nome_pasto} del <fmt:formatDate value="${page_date}" pattern="dd/MM/yyyy" /></h4>
                     </div>
-                 
-                        <h2>${fn:escapeXml(alimento.alimento)}</h2>
-                
+
+                    <h2>
+                        ${fn:escapeXml(alimento.alimento)}
+                        <c:if test="${alimento.personalizzato}">
+                            <span class="badge-pers">Personalizzato</span>
+                        </c:if>
+                    </h2>
+
+
                     <%@ include file="alimento_info.jspf" %>
 
                     <form action="compilazione_porzione.jsp" method="GET" style="margin: 8px 0;">

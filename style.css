@@ -1343,6 +1343,17 @@ table.maxwidth {
     width: 100% !important;
     min-width: 520px;
 }
+.badge-pers {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    background-color: #e2f1ed;
+    color: #176b63;
+    border: 1px solid #9ec4bc;
+    vertical-align: middle;
+}
 
 .input-titolo {
     width: 90%;
