@@ -13,6 +13,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
 
     <c:when test="${empty user || user.Ruolo != 'MN'}">
         <jsp:forward page="dispatch_home.jsp"/>
+           <c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
     </c:when>
 
     <c:when test="${empty param.id_prenotazione}">
@@ -21,7 +22,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
 
     <c:otherwise>
 
-      <%@ include file="layout_top.jspf" %>
+      
   
         <sql:query var="rset_prenotazione">
             SELECT ID_prenotazione, Data_visita, Nome, Cognome, CF, Data_Nascita
@@ -45,14 +46,17 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
 
             <sql:param value="${param.id_prenotazione}"/>
         </sql:query>
-
-        
+      <c:if test="${rset_prenotazione.rowCount == 0 }">
+      <c:set var="errmsg" value="Accesso negato: non hai prenotazioni attive con il paziente di riferimento per questo elemento oppure la prenotazione non esiste." scope="request"/>
+	  <jsp:forward page="dispatch_home.jsp"/>
+      </c:if>
+        <%@ include file="layout_top.jspf" %>
          <c:choose>
-            <c:when test="${rset_prenotazione.rowCount == 0}">
+            <c:when test="${rset_referto.rowCount == 1}">
                 
           <tbody>
             <tr>
-                <td colspan="2" style="padding: 20px;">
+                <td align="center" colspan="2" style="padding: 20px;">
                     <h3>Il referto esiste gia</h3>
                     <a href="v_referto.jsp?id_prenotazione=${param.id_prenotazione}">
                         Visualizza referto
@@ -62,21 +66,13 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
         </tbody>
             </c:when>
 
-            <c:when test="${rset_referto.rowCount == 1}">
-          <tbody>
-            <tr>
-                <td colspan="2" style="padding: 20px;"> 
-              <h3>Il referto esiste gia</h3>
-
-                <a href="v_referto.jsp?id_prenotazione=${param.id_prenotazione}">
-                    Visualizza referto
-                </a>
-              </td>
-            </tr>
-        </tbody>
-            </c:when>
-
             <c:otherwise>
+          
+          <tr>
+            <td align="center">
+              <span style="padding-top: 15px; font-size: 20px; color:red;"><b> ${errmsg} </b></span>
+            </td>
+          </tr>
           <tr>
             <td colspan="2" bgcolor="#f1f5f4" style="padding-top: 25px; padding-bottom: 25px; ">
    <form action="a_compila_referto.jsp" method="post">
@@ -86,7 +82,7 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
     <!-- INTESTAZIONE -->
     <tr>
       <td align="center">
-        <span style="font-size: 25px; color: #1f2d3d;">
+        <span style="font-size: 35px; color: #176b63;">
           <b>Referto dietologico di
             ${dati_pren.Nome} ${dati_pren.Cognome}
             
@@ -331,9 +327,10 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
             </table>
             <div style="text-align: center; padding: 12px; color:#ffffff; ">
                 <input type="submit" value="Salva Referto"
-                    style="background-color: #176b63; color: white; border: 0; border-radius: 4px; padding: 10px 24px; font-size: 15px; cursor: pointer;">
+                    class="submit-btn">
             </div>
             </form>
+            
         </td>
         
 

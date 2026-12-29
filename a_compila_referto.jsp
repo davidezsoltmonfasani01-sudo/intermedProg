@@ -7,18 +7,23 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
 
-    <c:when test="${empty user || user.Ruolo != 'MN'}">
-        <jsp:forward page="login.jsp"/>
+    <c:when test="${empty user || user.Ruolo != 'MN' || user.ID_stato != 2}">
+        <jsp:forward page="dispatch_home.jsp"/>
+      	<c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
     </c:when>
 
     <c:when test="${empty param.id_prenotazione}">
         <jsp:forward page="lista_prenotazioni.jsp"/>
+      	<c:set var="errmsg" value="Accesso negato: prenotazione non trovata" scope="request"/>
     </c:when>
-
+  	<c:when test="${ (param.percentuale_colazione + param.percentuale_pranzo + param.percentuale_cena) != 100}">
+      <c:set var="errmsg" scope="request"> Il totale delle percentuali deve fare 100 </c:set>
+	  <jsp:forward page="compila_referto.jsp?id_prenotazione=${param.id_prenotazione}" />
+      </c:when>
     <c:otherwise>
 
         <sql:query var="rset_prenotazione">
@@ -50,26 +55,9 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
             <sql:param value="${param.id_prenotazione}"/>
         </sql:query>
 
-        <c:choose>
+        
 
-            <c:when test="${rset_prenotazione.rowCount == 0}">
-                <h3>Prenotazione non valida</h3>
-                <a href="lista_prenotazioni.jsp">Torna alle prenotazioni</a>
-            </c:when>
-
-            <c:when test="${rset_referto.rowCount != 0}">
-                <h3>Il referto per questa visita esiste gia'</h3>
-                <a href="v_referto.jsp?id_prenotazione=${param.id_prenotazione}">
-                    Visualizza referto
-                </a>
-            </c:when>
-
-            <c:when test="${rset_visita.rowCount == 0}">
-                <h3>La visita non risulta pronta per la compilazione del referto</h3>
-                <a href="lista_prenotazioni.jsp">Torna alle prenotazioni</a>
-            </c:when>
-
-            <c:otherwise>
+         
 
                 <sql:update var="visita_aggiornata">
                     UPDATE Visite V
@@ -140,11 +128,6 @@ contentType="text/html; charset=UTF-8" import="java.sql.*" %>
                         </a>
                     </c:otherwise>
                 </c:choose>
-
-            </c:otherwise>
-
-        </c:choose>
-
     </c:otherwise>
 
 </c:choose>

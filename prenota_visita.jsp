@@ -9,16 +9,19 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
 
     <c:when test="${empty param.id_mn}">
         <jsp:forward page="lista_schede_professionali_mn.jsp"/>
     </c:when>
-
+	<c:when test="${user.Ruolo != 'PZ' || user.ID_stato != 2}">
+        <jsp:forward page="dispatch_home.jsp"/>
+      	<c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
+    </c:when>
     <c:otherwise>
-
+<%@ include file="layout_top.jspf" %>
 
 
         <sql:query var="rset_mn">
@@ -76,7 +79,7 @@ import="java.sql.*" %>
 
                             <br>
 
-                            <input type="submit" value="Conferma prenotazione">
+                            <input type="submit" value="Conferma prenotazione" class="submit-btn">
 
                         </form>
 

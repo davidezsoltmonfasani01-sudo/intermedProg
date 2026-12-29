@@ -8,20 +8,26 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags"      prefix="upload" %>
   
-<%@ include file="layout_top.jspf" %>
+
   
 <c:choose>
- <c:when test="${empty user}">
-   <jsp:forward page="login.jsp"/>
+ <c:when test="${empty user || user.ID_stato != 2 || user.Ruolo == 'DS'}">
+   <jsp:forward page="dispatch_home.jsp"/>
   </c:when>
   
   <c:otherwise>
-    
-
+<c:set var="ID_pz" value="${param.id_pz}" />
+<c:if test="${ user.Ruolo == 'MN' }">
+  <%@ include file="check_mn.jspf" %>
+    </c:if>
+<c:if test="${ user.Ruolo == 'KC' }">
+  <%@ include file="check_kc.jspf" %>
+</c:if>
 
 <sql:query var="rset_visite">
     SELECT Visite.ID_visita,
         Prenotazioni.ID_pz,
+  		Prenotazioni.ID_prenotazione,
         Prenotazioni.Data_visita,
         Visite.ID_stato,
         Stati.Stato,
@@ -61,18 +67,37 @@ import="java.sql.*" %>
     <sql:param value="${user.Ruolo}"/>
     <sql:param value="${param.id_pz}"/>
 </sql:query>
-        <tr>
+
+<%@ include file="layout_top.jspf" %>
+                <tr>
           <td align="center" bgcolor="#f1f5f4">
             
             <br><br>
-            <h2>Visite Effettuate</h2>
+            
+            <div style="display: flex; align-items: center; justify-content: center; gap: 15px;">
+              <c:if test="${user.Ruolo != 'PZ' }">
+              <c:if test="${user.Ruolo =='MN'}">
+              <a href="info_paziente.jsp?id_paziente=${param.id_pz}&amp;id_prenotazione=${param.id_prenotazione}" title="Torna indietro">
+                <img src="back.svg" alt="Indietro" style="width: 28px; height: 28px; vertical-align: middle;">
+              </a>
+              </c:if>
+              <c:if test="${user.Ruolo =='KC'}">
+              <a href="info_paziente.jsp?id_paziente=${param.id_pz}&amp;id_associazione=${param.id_associazione}" title="Torna indietro">
+                <img src="back.svg" alt="Indietro" style="width: 28px; height: 28px; vertical-align: middle;">
+              </a>
+              </c:if>
+              </c:if>
+              <h2 style="margin: 0;">Visite Effettuate</h2>
+            </div>
+
             <br>
+
             <c:choose>
               <c:when test="${rset_visite.rowCount > 0}">
                 <c:if test="${user.Ruolo == 'MN' || user.Ruolo == 'KC'}">
-                  <h4>${rset_visite.rows[0].nome_paziente} ${rset_visite.rows[0].cognome_paziente}</h4>
+                  <h3>${rset_visite.rows[0].nome_paziente} ${rset_visite.rows[0].cognome_paziente}</h3>
                 </c:if>
-                <div class="scrollable-table">
+                <div class="big-scrollable-table">
                 <table border="1" cellpadding="10">
                   <tr>
                     <th>Data Visita</th>
@@ -92,7 +117,7 @@ import="java.sql.*" %>
                       <td>
                         <c:choose>
                           <c:when test="${visita.ID_stato == 8}">
-                            <a href="v_referto.jsp?id_visita=${visita.ID_visita}&amp;id_pz=${visita.ID_pz}">
+                            <a href="v_referto.jsp?id_visita=${visita.ID_visita}&amp;id_pz=${visita.ID_pz}&amp;Freccia=1">
                             <img class="img-btn" src="file.svg"  title="Visualizza Referto" alt="Visualizza"></a>
                           </c:when>
                           <c:otherwise>Referto non disponibile</c:otherwise>

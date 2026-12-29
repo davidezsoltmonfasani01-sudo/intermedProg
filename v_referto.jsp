@@ -15,6 +15,7 @@
 
     <c:when test="${empty user || user.ID_stato != 2 || user.Ruolo == 'DS'}">
         <jsp:forward page="dispatch_home.jsp" />
+      	<c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
     </c:when>
   	
 
@@ -121,6 +122,9 @@
                                             </c:when>
                                           	<c:when test="${user.Ruolo == 'MN' && user.ID == dati_ref.ID_mn && param.Freccia != 1}">
                                                 <c:url var="backUrl" value="lista_visite_mn.jsp"/>
+                                            </c:when>
+                                            <c:when test="${user.Ruolo == 'PZ'}">
+                                                <c:url var="backUrl" value="lista_visite.jsp"/>
                                             </c:when>
                                         </c:choose>
 
