@@ -12,8 +12,9 @@ import="java.sql.*" %>
 
 
 <c:choose>
-    <c:when test="${user.Ruolo != 'PZ' || user.ID_stato != 2}">
-        <jsp:forward page="dispatch_home.jsp"/>
+    <c:when test="${user.Ruolo != 'PZ' || user.ID_stato != 2 && user.ID_stato != 3}">
+        <c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
+   		<jsp:forward page="dispatch_home.jsp"/>
     </c:when>
   	
   	<c:when test="${empty param.id_mn}">
@@ -52,7 +53,7 @@ import="java.sql.*" %>
                             <tr bgcolor="#2e6f65">
                                 <td align="center">
                                     <br>
-                                    <span style="color: white;" ><h3>${mn.Nome} ${mn.Cognome}</h3></span>
+                                    <span style="color: white;" ><h2>${mn.Nome} ${mn.Cognome}</h2></span>
                                     <span style="color:#d1e5e1;"><i>Medico Nutrizionista </i></span>
                                     <br><br>
                                 </td>
@@ -66,7 +67,7 @@ import="java.sql.*" %>
                                             <td>
                                                 
                                                 
-                                                <fieldset>
+                                                <fieldset >
                                                     <legend><b><span style="color:#2e6f65;">Dati Professionali e Anagrafici</span></b></legend>
                                                     <br>
                                                     <table width="100%" border="0" cellpadding="8" cellspacing="2">
@@ -96,7 +97,7 @@ import="java.sql.*" %>
                                                 <br>
 
                                                
-                                                <fieldset>
+                                                <fieldset id="bob">
                                                     <legend><b><span style="color:#2e6f65;">Presentazione e Approccio</span></b></legend>
                                                     <table width="100%" border="0" cellpadding="10" cellspacing="0">
                                                         <tr>
@@ -124,9 +125,16 @@ import="java.sql.*" %>
                             <td align="center">
                               <form action="prenota_visita.jsp" method="post">
                                 <input type="hidden" name="id_mn" value="${mn.ID}">
-                                <input type="submit" value="Prenota Visita" style="background-color: #176b63; color: white; border: 0; border-radius: 6px; padding: 12px 32px; font-size: 16px; cursor: pointer;">
+                                <input type="submit" value="Prenota Visita" class="submit-btn">
                               </form>
-                              <br>
+                              <br> <br>
+      				<c:set var="ID_utente" value="${mn.ID}" />
+      				<c:set var="fotoTarget" value="v_scheda_professionale_mn.jsp" />
+      				<c:set var="nomeParametroId" value="id_mn" />
+      				<c:set var="valoreId" value="${param.id_mn}" />
+      				<c:set var="fotoUtenteId" value="${mn.ID}" />
+      				                                
+      				<%@ include file="foto_dinamiche.jspf" %>
                             </td>
                           </tr>
                           </c:if>

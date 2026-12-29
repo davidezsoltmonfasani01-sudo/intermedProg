@@ -8,14 +8,15 @@
 
 
  <c:if test="${empty user || user.Ruolo != 'DS'}">
-        <jsp:forward page="dispatch_home.jsp"/>
+   		<c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
+   		<jsp:forward page="dispatch_home.jsp"/>
     </c:if> 
   
   
 <%@ include file="layout_top.jspf" %>
 
 <sql:query var="associazioni">
-    SELECT Associazioni_KC_PZ.ID_associazione, ID_pz, ID_kc, Stati.Stato,
+    SELECT Associazioni_KC_PZ.ID_associazione, ID_pz, ID_kc, Stati.Stato, Data_inizio,
         (SELECT Nome
          FROM Utenti
          WHERE ID = ID_pz) AS nome_paziente,
@@ -98,9 +99,10 @@
 		<div class="big-scrollable-table">
         <table border="1" align="center" cellpadding="8">
 
-            <tr bgcolor="#dce8e5">
+            <tr>
                 <th>Paziente</th>
                 <th>Kitchen Coach</th>
+                <th>Data Associazione </th>
                 <th>Stato</th>
                 <th>Dettagli</th>
             </tr>
@@ -122,6 +124,8 @@
                     <td>${associazione.nome_paziente} ${associazione.cognome_paziente}</td>
 
                     <td>${associazione.nome_kc} ${associazione.cognome_kc}</td>
+                        
+                    <td> <fmt:formatDate value="${associazione.Data_inizio}" pattern="dd MMM yyyy" timeZone="Europe/Rome"/>  </td>
 
                     <td> ${associazione.Stato}</td>
 

@@ -9,8 +9,9 @@ import="java.sql.*" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<c:if test="${user.Ruolo != 'PZ' || user.ID_stato != 2}">
-  <jsp:forward page="dispatch.jsp"/>
+<c:if test="${user.Ruolo != 'PZ' || user.ID_stato != 2 && user.ID_stato != 3}">
+  <c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
+   		<jsp:forward page="dispatch_home.jsp"/>
 </c:if>
 
 

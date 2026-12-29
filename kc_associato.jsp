@@ -10,7 +10,8 @@ import="java.sql.*" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
 <c:if test="${ user.Ruolo != 'PZ' || user.ID_stato !=2}">
-        <jsp:forward page="dispatch_home.jsp"/>
+        <c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
+   		<jsp:forward page="dispatch_home.jsp"/>
     </c:if>
   
   
@@ -37,8 +38,7 @@ import="java.sql.*" %>
     AND Utenti.ID = ?
     <sql:param value="${Controllo_kc.rows[0].ID_kc}"/>
   </sql:query>
-  <c:if test="${not empty errmsg}">
-    <tr><td align="center"> <span style="color:red;"><h3> ${errmsg} </h3></span></td></tr></c:if>
+  
   
   
   <tr>
@@ -88,7 +88,7 @@ import="java.sql.*" %>
                           </tr>
                           <tr bgcolor="#f8faf9">
                             <td><b>Conseguimento Certificazione:</b></td>
-                            <td>
+                            <td id="bob">
                               <fmt:formatDate value="${kc.data_certificazione}" pattern="dd/MM/yyyy"/>
                             </td>
                           </tr>
@@ -104,7 +104,7 @@ import="java.sql.*" %>
                       <br>
 
 
-                      <fieldset>
+                      <fieldset >
                         <legend><b><span style="color:#2e6f65;">Presentazione e Approccio</span></b></legend>
                         <table width="100%" border="0" cellpadding="10" cellspacing="0">
                           <tr>
@@ -121,6 +121,16 @@ import="java.sql.*" %>
                           </tr>
                         </table>
                       </fieldset>
+                      <br> <br>
+                    <div align="center">
+      				<c:set var="ID_utente" value="${kc.ID}" />
+      				<c:set var="fotoTarget" value="kc_associato.jsp" />
+      				<c:set var="nomeParametroId" value="id_kc" />
+      				<c:set var="valoreId" value="${param.id_kc}" />
+      				<c:set var="fotoUtenteId" value="${kc.ID}" />
+      				                                
+      				<%@ include file="foto_dinamiche.jspf" %>
+                    </div> 
                       <br>
                       
                       <fieldset>

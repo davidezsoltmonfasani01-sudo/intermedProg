@@ -12,8 +12,9 @@ import="java.sql.*" %>
 
 
 <c:choose>
-    <c:when test="${user.Ruolo != 'PZ' || user.ID_stato != 2}">
-        <jsp:forward page="dispatch_home.jsp"/>
+    <c:when test="${user.Ruolo != 'PZ' || user.ID_stato != 2 && user.ID_stato != 3}">
+        <c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
+   		<jsp:forward page="dispatch_home.jsp"/>
     </c:when>
     <c:when test="${empty param.ID_kc}">
         <jsp:forward page="lista_schede_professionali_kc.jsp"/>
@@ -50,7 +51,7 @@ import="java.sql.*" %>
                             <tr bgcolor="#2e6f65">
                                 <td align="center">
                                     <br>
-                                    <span style="color: white;" ><h3>${kc.Nome} ${kc.Cognome}</h3></span>
+                                    <span style="color: white;" ><h2>${kc.Nome} ${kc.Cognome}</h2></span>
                                     <span style="color:#d1e5e1;"><i>Kitchen Coach Certificato</i></span>
                                     <br><br>
                                 </td>
@@ -80,7 +81,7 @@ import="java.sql.*" %>
                                                         </tr>
                                                         <tr bgcolor="#f8faf9">
                                                             <td><b>Conseguimento Certificazione:</b></td>
-                                                            <td>
+                                                            <td id="bob">
                                                                 <fmt:formatDate value="${kc.data_certificazione}" pattern="dd/MM/yyyy"/>
                                                             </td>
                                                         </tr>
@@ -90,7 +91,7 @@ import="java.sql.*" %>
                                                 <br>
 
                                                
-                                                <fieldset>
+                                                <fieldset >
                                                     <legend><b><span style="color:#2e6f65;">Presentazione e Approccio</span></b></legend>
                                                     <table width="100%" border="0" cellpadding="10" cellspacing="0">
                                                         <tr>
@@ -119,7 +120,14 @@ import="java.sql.*" %>
                                 <input type="hidden" name="id_kc" value="${kc.ID}">
                                 <input type="submit" value="Associa Questo Kitchen Coach" style="background-color: #176b63; color: white; border: 0; border-radius: 6px; padding: 12px 32px; font-size: 16px; cursor: pointer;">
                               </form>
-                              <br>
+                               <br> <br>
+      				<c:set var="ID_utente" value="${kc.ID}" />
+      				<c:set var="fotoTarget" value="v_scheda_professionale_kc.jsp" />
+      				<c:set var="nomeParametroId" value="ID_kc" />
+      				<c:set var="valoreId" value="${param.ID_kc}" />
+      				<c:set var="fotoUtenteId" value="${kc.ID}" />
+      				                                
+      				<%@ include file="foto_dinamiche.jspf" %>
                             </td>
                           </tr>
 
