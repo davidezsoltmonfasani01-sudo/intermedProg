@@ -5,7 +5,7 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
-<%@ include file="layout_top.jspf" %>
+
 
 <c:choose>
 
@@ -44,65 +44,74 @@
         <c:set var="qta" value="${empty param.quantita ? 100 : param.quantita}" />
 
 
+        <%@ include file="layout_top.jspf" %>
         <tr>
             <td align="center">
+                <div class="scheda-wrapper">
 
-                <h1>Inserimento porzione</h1>
-                <h4>${info_pasto.rows[0].Nome_pasto} del <fmt:formatDate value="${page_date}" pattern="dd/MM/yyyy" /></h4>
-                <br>
-                <h2>${fn:escapeXml(alimento.alimento)}</h2>
-                <%@ include file="alimento_info.jspf" %>
+                    <div class="page-header">
+                        <h1>Inserimento porzione</h1>
+                        <h4>${info_pasto.rows[0].Nome_pasto} del <fmt:formatDate value="${page_date}" pattern="dd/MM/yyyy" /></h4>
+                    </div>
+                 
+                        <h2>${fn:escapeXml(alimento.alimento)}</h2>
+                
+                    <%@ include file="alimento_info.jspf" %>
 
-                <form action="compilazione_porzione.jsp" method="GET" style="margin: 8px 0;">
-                    <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
-                    <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
-                    <input type="hidden" id="id_alimento" name="id_alimento" value="${param.id_alimento}">
-                    <label>
-                        <strong>Quantita':</strong>
-                        <input type="number" name="quantita" step="0.1" min="0" max="500000" value="${qta}" required onchange="this.form.submit()">
-                        <strong>(${alimento.liquido ? 'ml' : 'g'})</strong>
-                    </label>
-                </form>
-                <h5>Valori per <fmt:formatNumber value="${qta}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" /> ${alimento.liquido ? 'ml' : 'g'}</h5>
-                <table class="header-table" style="width: 90%; max-width: 600px; margin: 0 auto 24px auto;">
-                    <thead>
-                        <tr>
-                            <th class="text-center">Energia (kcal)</th>
-                            <th class="text-center">Proteine (g)</th>
-                            <th class="text-center">Grassi (g)</th>
-                            <th class="text-center">Carb. (g)</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td class="text-center">
-                                <fmt:formatNumber value="${alimento.energia * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
-                            </td>
-                            <td class="text-center">
-                                <fmt:formatNumber value="${alimento.proteine * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
-                            </td>
-                            <td class="text-center">
-                                <fmt:formatNumber value="${alimento.lipidi * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
-                            </td>
-                            <td class="text-center">
-                                <fmt:formatNumber value="${alimento.glucidi * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                    <form action="compilazione_porzione.jsp" method="GET" style="margin: 8px 0;">
+                        <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
+                        <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
+                        <input type="hidden" id="id_alimento" name="id_alimento" value="${param.id_alimento}">
+                        <label>
+                            <strong>Quantita':</strong>
+                            <input type="number" name="quantita" class="input-tabella" step="0.1" min="0" max="500000" value="${qta}" required onchange="this.form.submit()">
+                            <strong>(${alimento.liquido ? 'ml' : 'g'})</strong>
+                        </label>
+                    </form>
 
-                <form action="a_diario_pagina.jsp" method="POST" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; margin: 8px 0;">
-                    <input type="hidden" id="action" name="action" value="insert_porzione">
-                    <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
-                    <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
-                    <input type="hidden" id="id_alimento" name="id_alimento" value="${param.id_alimento}">
-                    <input type="hidden" id="quantita" name="quantita" value="${qta}">
-                    <input type="submit" class="submit-btn" value="Conferma">
-                </form>
+                    <h5>Valori per <fmt:formatNumber value="${qta}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" /> ${alimento.liquido ? 'ml' : 'g'}</h5>
+                    <table class="header-table" style="width: 90%; max-width: 600px; margin: 0 auto 24px auto;">
+                        <thead>
+                            <tr>
+                                <th class="text-center">Energia (kcal)</th>
+                                <th class="text-center">Proteine (g)</th>
+                                <th class="text-center">Grassi (g)</th>
+                                <th class="text-center">Carb. (g)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-center">
+                                    <fmt:formatNumber value="${alimento.energia * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
+                                </td>
+                                <td class="text-center">
+                                    <fmt:formatNumber value="${alimento.proteine * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
+                                </td>
+                                <td class="text-center">
+                                    <fmt:formatNumber value="${alimento.lipidi * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
+                                </td>
+                                <td class="text-center">
+                                    <fmt:formatNumber value="${alimento.glucidi * qta / 100}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
 
+                    <div class="btn-group">
+                        <form action="a_diario_pagina.jsp" method="POST" style="margin: 0;">
+                            <input type="hidden" id="action" name="action" value="insert_porzione">
+                            <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
+                            <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">
+                            <input type="hidden" id="id_alimento" name="id_alimento" value="${param.id_alimento}">
+                            <input type="hidden" id="quantita" name="quantita" value="${qta}">
+                            <input type="submit" class="submit-btn" value="Conferma">
+                        </form>
+                    </div>
 
+                </div>
             </td>
         </tr>
         <%@ include file="layout_bottom.jspf" %>
+
     </c:otherwise>
 </c:choose>

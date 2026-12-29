@@ -68,8 +68,10 @@ import="java.sql.*" %>
 <tr>
     <td align="center">
         <div class="scheda-wrapper">
-        <h1 style="color: #176b63">Scheda alimentare</h1>
-            <h2>${fn:escapeXml(alimento.alimento)}</h2>
+            <div class="page-header">
+                <h1 style="color: #176b63">Scheda alimentare</h1>
+                <h2>${fn:escapeXml(alimento.alimento)}</h2>
+            </div>
             <c:if test="${alimento.personalizzato}">
                 <sql:query var="rset_stato">
                     SELECT stato

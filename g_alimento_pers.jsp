@@ -86,9 +86,9 @@
         <tr>
             <td align="center">
                 <div class="scheda-wrapper">
-                    <h1>Nuovo Alimento Personalizzato</h1>
-                    <br>
-
+                    <div class="page-header">
+                        <h1>Nuovo Alimento Personalizzato</h1>
+                    </div>
                     <form action="g_alimento_pers.jsp" method="POST">
                         <input type="hidden" name="id_elimina" value="${id_elimina}">
 

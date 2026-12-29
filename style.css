@@ -1277,6 +1277,7 @@ table.maxwidth {
     font: inherit;
     cursor: pointer;
 }
+
 .submit-btn-delete {
     background: #a33a3a;
     color: white;
@@ -1293,6 +1294,7 @@ table.maxwidth {
 .delete-button:focus-visible {
     background: #812c2c;
 }
+
 .btn-group {
     display: inline-flex;
     align-items: center;
@@ -1314,6 +1316,34 @@ table.maxwidth {
     box-sizing: border-box;
     text-align: center;
 }
+
+.page-header {
+    background-color: #dcebe7;
+    padding: 18px 24px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid #c5d8d5;
+    text-align: center;
+}
+
+.page-header h1,
+.page-header h2 {
+    margin: 0;
+    color: #124f49;
+}
+
+.page-header p,
+.page-header h4 {
+    margin: 6px 0 0 0;
+    font-size: 14px;
+    font-weight: normal;
+    color: #263b38;
+}
+.scheda-wrapper .header-table {
+    width: 100% !important;
+    min-width: 520px;
+}
+
 .input-titolo {
     width: 90%;
     max-width: 460px;
