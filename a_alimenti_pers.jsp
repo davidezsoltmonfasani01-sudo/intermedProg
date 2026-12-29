@@ -152,7 +152,7 @@
                         <c:set var="nuovo_id_alimento" value="${last_id.rows[0].nuovo_id}" />
 
                         <sql:update>
-                            INSERT INTO Alimenti_Personalizzati (ID_Alimento, ID_PZ, id_stato, data_modifica, data_approvazione)
+                            INSERT INTO Alimenti_Personalizzati (ID_Alimento, ID_PZ, id_stato, data_creazione, data_approvazione)
                             VALUES (?, ?, 18, ?, NULL)
                             <sql:param value="${nuovo_id_alimento}"/>
                             <sql:param value="${user.ID}"/>

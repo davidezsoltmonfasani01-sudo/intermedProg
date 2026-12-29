@@ -85,65 +85,64 @@
         <%@ include file="layout_top.jspf" %>
         <tr>
             <td align="center">
+                <div class="scheda-wrapper">
+                    <h1>Nuovo Alimento Personalizzato</h1>
+                    <br>
 
-                <h1>Nuovo Alimento Personalizzato</h1>
-                <br>
+                    <form action="g_alimento_pers.jsp" method="POST">
+                        <input type="hidden" name="id_elimina" value="${id_elimina}">
 
-                <form action="g_alimento_pers.jsp" method="GET">
-                    <input type="hidden" name="id_elimina" value="${id_elimina}">
+                        <h3>
+                            <input type="text" name="alimento" class="input-titolo" value="${fn:escapeXml(val_nome)}" placeholder="Nome Alimento" onchange="this.form.submit()">
+                        </h3>
 
-                    <h3>
-                        <input type="text" name="alimento" value="${fn:escapeXml(val_nome)}" placeholder="Nome Alimento" onchange="this.form.submit()">
-                    </h3>
 
-                    <%@ include file="barra_macro.jspf" %>
+                        <%@ include file="barra_macro.jspf" %>
 
-                    <h5>Valori per 100 ${val_liquido == '1' ? 'ml' : 'g'}</h5>
-                    <table class="header-table" style="width: 90%; max-width: 600px; margin: 0 auto 24px auto;">
-                        <thead>
-                            <tr>
-                                <th class="text-center">Energia (kcal)</th>
-                                <th class="text-center">Proteine (g)</th>
-                                <th class="text-center">Grassi (g)</th>
-                                <th class="text-center">Carboidrati (g)</th>
-                                <th class="text-center">Liquido</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="text-center">
-                                    <input type="number" name="energia" class="input-tabella" step="1" min="0" placeholder="0" value="${val_energia}" onchange="this.form.submit()">
-                                </td>
-                                <td class="text-center">
-                                    <input type="number" name="proteine" class="input-tabella" step="0.01" min="0" max="${max_p}" placeholder="0.00" value="${val_proteine}" onchange="this.form.submit()">
-                                </td>
-                                <td class="text-center">
-                                    <input type="number" name="lipidi" class="input-tabella" step="0.01" min="0" max="${max_g}" placeholder="0.00" value="${val_lipidi}" onchange="this.form.submit()">
-                                </td>
-                                <td class="text-center">
-                                    <input type="number" name="glucidi" class="input-tabella" step="0.01" min="0" max="${max_c}" placeholder="0.00" value="${val_glucidi}" onchange="this.form.submit()">
-                                </td>
-                                <td class="text-center">
-                                    <label for="liquido"><small>(Si/No)</small></label>
-                                    <input type="checkbox" id="liquido" name="liquido" value="1" ${val_liquido == '1' ? 'checked' : ''} onchange="this.form.submit()">
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </form>
-
-                <form action="a_alimenti_pers.jsp" method="POST" style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; margin: 8px 0;">
-                    <input type="hidden" name="action" value="new_alimento">
-                    <input type="hidden" name="id_elimina" value="${id_elimina}">
-                    <input type="hidden" name="alimento" value="${fn:escapeXml(val_nome)}">
-                    <input type="hidden" name="energia" value="${val_energia}">
-                    <input type="hidden" name="proteine" value="${val_proteine}">
-                    <input type="hidden" name="lipidi" value="${val_lipidi}">
-                    <input type="hidden" name="glucidi" value="${val_glucidi}">
-                    <input type="hidden" name="liquido" value="${val_liquido}">
-                    <input type="submit" class="submit-btn-small" value="Conferma">
-                </form>
-
+                        <h5>Valori per 100 ${val_liquido == '1' ? 'ml' : 'g'}</h5>
+                        <table class="header-table" style="width: 90%; max-width: 600px; margin: 0 auto 24px auto;">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Energia (kcal)</th>
+                                    <th class="text-center">Proteine (g)</th>
+                                    <th class="text-center">Grassi (g)</th>
+                                    <th class="text-center">Carboidrati (g)</th>
+                                    <th class="text-center">Liquido</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-center">
+                                        <input type="number" name="energia" class="input-tabella" step="1" min="0" placeholder="0" value="${val_energia}" onchange="this.form.submit()">
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="number" name="proteine" class="input-tabella" step="0.01" min="0" max="${max_p}" placeholder="0.00" value="${val_proteine}" onchange="this.form.submit()">
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="number" name="lipidi" class="input-tabella" step="0.01" min="0" max="${max_g}" placeholder="0.00" value="${val_lipidi}" onchange="this.form.submit()">
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="number" name="glucidi" class="input-tabella" step="0.01" min="0" max="${max_c}" placeholder="0.00" value="${val_glucidi}" onchange="this.form.submit()">
+                                    </td>
+                                    <td class="text-center">
+                                        <input type="checkbox" id="liquido" name="liquido" value="1" ${val_liquido == '1' ? 'checked' : ''} onchange="this.form.submit()">
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </form>
+                    <form action="a_alimenti_pers.jsp" method="POST" class="btn-group">
+                        <input type="hidden" name="action" value="new_alimento">
+                        <input type="hidden" name="id_elimina" value="${id_elimina}">
+                        <input type="hidden" name="alimento" value="${val_nome}">
+                        <input type="hidden" name="energia" value="${val_energia}">
+                        <input type="hidden" name="proteine" value="${val_proteine}">
+                        <input type="hidden" name="lipidi" value="${val_lipidi}">
+                        <input type="hidden" name="glucidi" value="${val_glucidi}">
+                        <input type="hidden" name="liquido" value="${val_liquido}">
+                        <input type="submit" class="submit-btn" value="Conferma">
+                    </form>
+                </div>
             </td>
         </tr>
         <%@ include file="layout_bottom.jspf" %>

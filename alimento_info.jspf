@@ -1,0 +1,33 @@
+<c:set var="macro_carb" value="${alimento.glucidi}" />
+<c:set var="macro_grassi" value="${alimento.lipidi}" />
+<c:set var="macro_proteine" value="${alimento.proteine}" />
+
+<%@ include file="barra_macro.jspf" %>
+
+<h5>Valori per 100 ${alimento.liquido ? 'ml' : 'g'}</h5>
+<table class="header-table" style="width: 90%; max-width: 600px; margin: 0 auto 24px auto;">
+    <thead>
+        <tr>
+            <th class="text-center">Energia (kcal)</th>
+            <th class="text-center">Proteine (g)</th>
+            <th class="text-center">Grassi (g)</th>
+            <th class="text-center">Carb. (g)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td class="text-center">
+                <fmt:formatNumber value="${alimento.energia}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
+            </td>
+            <td class="text-center">
+                <fmt:formatNumber value="${alimento.proteine}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
+            </td>
+            <td class="text-center">
+                <fmt:formatNumber value="${alimento.lipidi}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
+            </td>
+            <td class="text-center">
+                <fmt:formatNumber value="${alimento.glucidi}" groupingUsed="false" maxFractionDigits="1" minFractionDigits="1" />
+            </td>
+        </tr>
+    </tbody>
+</table>
