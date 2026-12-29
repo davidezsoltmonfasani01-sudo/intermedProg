@@ -15,8 +15,16 @@ import="java.sql.*" %>
     <c:when test="${empty param.id_paziente}">
         <jsp:forward page="lista_associazioni.jsp"/>
     </c:when>
+  	
+    
 
     <c:otherwise>
+    <c:if test="${user.Ruolo == 'MN' }">
+      <c:set var="ID_pz" value="${param.id_paziente}" />
+        <%@ include file="check_mn.jspf" %>
+    </c:if>  
+      
+    
 	<%@ include file="layout_top.jspf" %>
         
         <sql:query var="rset_ass">
@@ -60,16 +68,47 @@ import="java.sql.*" %>
                         <c:set var="pz" value="${rset_pz.rows[0]}"/>
                         
 
-                        <table width="650" border="0" cellpadding="0" cellspacing="0" bgcolor="#ffffff">
-                            
-                            
-                            <tr bgcolor="#2e6f65">
-                                <td align="center">
-                                    <br>
-                                    <span style="color: white;" ><h3>Informazioni sul Paziente</h3></span>
-                                    <br><br>
+                      <table width="650" border="0" cellpadding="0" cellspacing="0" bgcolor="#ffffff">
+
+                        <tr bgcolor="#2e6f65">
+                          <td class="back no-print" valign="top" style="padding-right: 16px; padding-top: 10px;">
+                            <table width="100%" border="0" cellpadding="0" cellspacing="0">
+                              <tr>
+                                
+                                <td width="25%" align="left" valign="middle">
+                                  <c:choose>
+                                    <c:when test="${user.Ruolo == 'KC'}">
+                                      <a href="lista_pazienti.jsp" style="color: white; text-decoration: none; font-weight: bold; font-size: 16px;">
+                                        <img class="img-btn" src="back.svg" title="Torna indietro" alt="indietro" style="filter: brightness(0) invert(1);">
+                                      </a>
+                                    </c:when>
+                                    <c:when test="${user.Ruolo == 'MN' && not empty param.id_prenotazione}">
+                                      <a href="dettaglio_prenotazione.jsp?id_prenotazione=${param.id_prenotazione}" style="color: white; text-decoration: none; font-weight: bold; font-size: 16px;">
+                                        <img class="img-btn" src="back.svg" title="Torna indietro" alt="indietro" style="filter: brightness(0) invert(1);">
+                                      </a>
+                                    </c:when>
+                                    <c:when test="${user.Ruolo == 'MN' && empty param.id_prenotazione}">
+                                      <!-- questa riga la prendo direttamente dal controllo che il medico sia attivo ad inizio pagina -->
+                                      <a href="dettaglio_prenotazione.jsp?id_prenotazione=${rset_prenotazioni_attive.rows[0].ID_prenotazione}" style="color: white; text-decoration: none; font-weight: bold; font-size: 16px;">
+                                        <img class="img-btn" src="back.svg" title="Torna indietro" alt="indietro" style="filter: brightness(0) invert(1);">
+                                      </a>
+                                    </c:when>
+                                  </c:choose>
                                 </td>
-                            </tr>
+
+                                
+                                <td width="50%" align="center" valign="middle">
+                                  <span style="color: white;"><h3 style="margin: 0;">Informazioni sul Paziente</h3></span>
+                                </td>
+
+                                
+                                <td width="25%">&nbsp;</td>
+                              </tr>
+                            </table>
+                          </td>
+                        </tr>
+
+
 
                             
                             <tr>
@@ -79,7 +118,7 @@ import="java.sql.*" %>
                                             <td>
                                                 
                                                 
-                                                <fieldset>
+                                                <fieldset id="bob">
                                                     <legend><b><span style="color:#2e6f65;">Scheda Anagrafica </span></b></legend>
                                                     <br>
                                                     <table width="100%" border="0" cellpadding="6" cellspacing="2">
@@ -114,16 +153,23 @@ import="java.sql.*" %>
                                                 </fieldset>
 
                                                 <br>
-                                              <div style="text-align: center; width: 100%; margin-top: 15px;">
+                                              <div  style="text-align: center; width: 100%; margin-top: 15px;">
     <a href="diario_mensile.jsp?id_paziente=${pz.ID}" 
        style="display: inline-block; background-color: #2e6f65; color: white; padding: 10px 18px; text-decoration: none; border-radius: 4px; font-weight: bold; margin: 5px;">
         Diario Alimentare
     </a>
-
-    <a href="lista_visite.jsp?id_pz=${pz.ID}" 
+	<c:if test="${user.Ruolo == 'MN'}">
+    <a href="lista_visite.jsp?id_pz=${pz.ID}&amp;id_prenotazione=${param.id_prenotazione}" 
        style="display: inline-block; background-color: #2e6f65; color: white; padding: 10px 18px; text-decoration: none; border-radius: 4px; font-weight: bold; margin: 5px;">
         Visite con Referti
     </a>
+    </c:if>
+    <c:if test="${user.Ruolo == 'KC'}">
+    <a href="lista_visite.jsp?id_pz=${pz.ID}&amp;id_associazione=${param.id_associazione}" 
+       style="display: inline-block; background-color: #2e6f65; color: white; padding: 10px 18px; text-decoration: none; border-radius: 4px; font-weight: bold; margin: 5px;">
+        Visite con Referti
+    </a>
+    </c:if>
 											</div>
                                         <br> <br>
       				<c:set var="ID_utente" value="${pz.ID}" />
@@ -183,20 +229,6 @@ import="java.sql.*" %>
                                             </td>
                                         </tr>
                                     </table>
-                                </td>
-                            </tr>
-              				<br>
-                            <tr bgcolor="#e6efed">
-                                <td align="center">
-                                    <br> <c:if test="${ user.Ruolo == 'KC'}">
-                                    <a href="lista_pazienti.jsp">
-                                        <b> Torna alla lista dei pazienti</b>
-                                  </a> </c:if>
-                                  <c:if test="${ user.Ruolo == 'MN' && not empty param.id_prenotazione}">
-                                    <a href="dettaglio_prenotazione.jsp?id_prenotazione=${param.id_prenotazione}">
-                                        <b> Torna alla prenotazione</b>
-                                  </a> </c:if>
-                                    <br><br>
                                 </td>
                             </tr>
                         </table>

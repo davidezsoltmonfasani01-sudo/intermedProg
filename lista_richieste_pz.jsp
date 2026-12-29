@@ -13,6 +13,7 @@ import="java.sql.*" %>
 <c:choose>
     <c:when test="${empty user|| user.Ruolo != 'DS'}">
         <jsp:forward page="dispatch_home.jsp"/>
+      	<c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
     </c:when>
 
     <c:otherwise>

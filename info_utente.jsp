@@ -14,6 +14,7 @@ import="java.sql.*" %>
 <c:choose>
     <c:when test="${user.Ruolo != 'DS' }">
         <jsp:forward page="dispatch_home.jsp"/>
+      	<c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
     </c:when>
     <c:when test="${empty param.id_utente}">
         <jsp:forward page="lista_utenti.jsp"/>
@@ -157,11 +158,11 @@ import="java.sql.*" %>
                         <table border="0">
                             <tr>
                                     <c:choose>
-                                        <c:when test="${utente.Stato == 'Attivo'}">
+                                        <c:when test="${(utente.Stato == 'Attivo' || utente.Stato == 'senza kc') && utente.Ruolo != 'DS'}">
                                             <td>
                                                 <form action="a_gestione_utente.jsp" method="post">
                                                    <input type="hidden" name="id_utente" value="${utente.ID}">
-                                                   <input type="hidden" name="nuovo_stato" value="1">
+                                                   <input type="hidden" name="nuovo_stato" value="16">
                                                    <input type="submit" value="Sospendi Account" class="submit-btn" style="background-color:#e0a800;">
                                                 </form>
                                             </td>
@@ -176,13 +177,15 @@ import="java.sql.*" %>
                                             </td>
                                        </c:when>
                                   </c:choose>
+                                  <c:if test="${utente.Ruolo != 'DS' }">
                                   <td>
                                                 <form action="a_gestione_utente.jsp" method="post"  onsubmit="return confirm('Vuoi eliminare definitivamente questo account?');">
                                                    <input type="hidden" name="id_utente" value="${utente.ID}">
-                                                   <input type="hidden" name="nuovo_stato" value="3">
+                                                   <input type="hidden" name="nuovo_stato" value="17">
                                                    <input type="submit" value="Elimina Account" class="submit-btn" style="background-color:#8B0000;">
                                                 </form>
                                             </td>
+                              	  </c:if>                                                                                                               
                                   </tr>
                           </table>
                           	<br>
