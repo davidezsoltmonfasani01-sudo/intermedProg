@@ -6,4 +6,4 @@
     AND ID_stato = 2
     <sql:param value="${user.ID}" />
 </sql:query>
-<c:set var="current_ID_KC" value="${rset_current_kc.rows[0].ID_kc}"/>
+<c:set var="current_ID_KC" value="${rset_current_kc.rows[0].ID_kc}"  scope="request"/>

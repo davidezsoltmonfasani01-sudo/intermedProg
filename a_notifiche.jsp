@@ -93,8 +93,8 @@ import="java.sql.*" %>
                         </c:redirect>
                     </c:when>
 
-                    <%-- ALIMENTO PERSONALIZZATO -> ?id_alimento=...&id_pz=... --%>
-                    <c:when test="${pagina_dest == 'scheda_alimento.jsp'}">
+                    <%-- ALIMENTO PERSONALIZZATO -> ?id_alimento=...--%>
+                    <c:when test="${pagina_dest == 'v_scheda_alimento.jsp'}">
                         <sql:query var="rset_alimentoP">
                             SELECT ap.ID_pz
                             FROM Alimenti_Personalizzati ap
@@ -102,8 +102,7 @@ import="java.sql.*" %>
                             <sql:param value="${id_risorsa}" />
                         </sql:query>
                         <c:redirect url="${pagina_dest}">
-                            <c:param name="id_alimento" value="${id_risorsa}" />
-                            <c:param name="id_pz" value="${rset_alimentoP.rows[0].ID_pz}" />
+                            <c:param name="id_alimento" value="${id_risorsa}" />     
                         </c:redirect>
                     </c:when>
 
