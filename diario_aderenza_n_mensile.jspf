@@ -4,7 +4,6 @@
     <fmt:formatDate value="${primoDelMese}" pattern="yyyy-MM" var="ymCorrente" />
     <fmt:formatNumber value="${mese}" pattern="00" var="meseFmt" />
 
-
     <c:choose>
         <c:when test="${mese == 11 || mese == 4 || mese == 6 || mese == 9}">
             <c:set var="ultimoDelMese" value="30" />
@@ -32,61 +31,43 @@
         </c:when>
 
         <c:otherwise>
-            <sql:query var="visita_pre_mese">
-                SELECT v.*, pr.Data_visita
+            <sql:query var="prima_visita_pz">
+                SELECT MIN(pr.Data_visita) AS prima_data
                 FROM Visite v
                 INNER JOIN Prenotazioni pr ON pr.ID_prenotazione = v.ID_prenotazione
                 WHERE pr.ID_pz = ?
-                AND v.id_stato = 8
-                AND pr.Data_visita < ?
-                ORDER BY pr.Data_visita DESC
-                LIMIT 1
+                  AND v.id_stato = 8
+                  AND pr.Data_visita <= ?
                 <sql:param value="${PZ.id}" />
-                <sql:dateParam value="${primoDelMese}" type="date" />
-            </sql:query>
-
-            <sql:query var="visita_nel_mese">
-                SELECT v.*, pr.Data_visita
-                FROM Visite v
-                INNER JOIN Prenotazioni pr ON pr.ID_prenotazione = v.ID_prenotazione
-                WHERE pr.ID_pz = ?
-                AND v.id_stato = 8
-                AND pr.Data_visita BETWEEN ? AND ?
-                ORDER BY pr.Data_visita ASC
-                LIMIT 1
-                <sql:param value="${PZ.id}" />
-                <sql:dateParam value="${primoDelMese}" type="date" />
                 <sql:dateParam value="${ultimoDelMeseDate}" type="date" />
             </sql:query>
 
             <sql:query var="pagine_mese">
                 SELECT pd.ID_pagina,
-                pd.Data_pagina,
-                pd.ID_stato,
-                CASE
-                WHEN SUM(al.Energia * por.Quantita / 100) IS NULL THEN 0
-                ELSE SUM(al.Energia * por.Quantita / 100)
-                END AS kcal_giorno
+                       pd.Data_pagina,
+                       pd.ID_stato,
+                       v.apporto_calorico,
+                       COALESCE(SUM(al.Energia * por.Quantita / 100), 0) AS kcal_giorno
                 FROM Pagine_Diario pd
+                INNER JOIN Visite v ON v.ID_visita = pd.ID_visita
                 LEFT JOIN Porzioni por ON por.ID_Pagina = pd.ID_pagina
                 LEFT JOIN Alimenti al ON al.id = por.ID_alimento
                 WHERE pd.ID_pz = ?
-                AND pd.Data_pagina BETWEEN ? AND ?
-                GROUP BY pd.ID_pagina, pd.Data_pagina, pd.ID_stato
+                  AND pd.Data_pagina BETWEEN ? AND ?
+                GROUP BY pd.ID_pagina, pd.Data_pagina, pd.ID_stato, v.apporto_calorico
                 ORDER BY pd.Data_pagina ASC
                 <sql:param value="${PZ.id}" />
                 <sql:dateParam value="${primoDelMese}" type="date" />
                 <sql:dateParam value="${ultimoDelMeseDate}" type="date" />
             </sql:query>
 
-            <c:if test="${visita_pre_mese.rowCount > 0 || visita_nel_mese.rowCount > 0}">
-
+            <c:if test="${not empty prima_visita_pz.rows[0].prima_data}">
                 <c:choose>
-                    <c:when test="${visita_pre_mese.rowCount > 0}">
+                    <c:when test="${prima_visita_pz.rows[0].prima_data < primoDelMese}">
                         <c:set var="giornoStart" value="1" />
                     </c:when>
                     <c:otherwise>
-                        <fmt:formatDate value="${visita_nel_mese.rows[0].Data_visita}" pattern="d" var="giornoStart" />
+                        <fmt:formatDate value="${prima_visita_pz.rows[0].prima_data}" pattern="d" var="giornoStart" />
                     </c:otherwise>
                 </c:choose>
 
@@ -99,11 +80,6 @@
                     </c:otherwise>
                 </c:choose>
 
-                <c:set var="giornoVisitaMese" value="99" />
-                <c:if test="${visita_nel_mese.rowCount > 0}">
-                    <fmt:formatDate value="${visita_nel_mese.rows[0].Data_visita}" pattern="d" var="giornoVisitaMese" />
-                </c:if>
-
                 <c:if test="${giornoStart <= giornoEnd}">
                     <c:set var="g_completabili" value="${giornoEnd - giornoStart + 1}" />
 
@@ -115,12 +91,10 @@
                                 <c:when test="${pag.ID_stato != 14}">
                                     <c:set var="g_compilati" value="${g_compilati + 1}" />
 
-                                    <c:set var="targetKcal" value="${gPag >= giornoVisitaMese ? visita_nel_mese.rows[0].apporto_calorico : visita_pre_mese.rows[0].apporto_calorico}" />
-
-                                    <c:if test="${targetKcal > 0}">
-                                        <c:set var="diff" value="${pag.kcal_giorno - targetKcal}" />
+                                    <c:if test="${pag.apporto_calorico > 0}">
+                                        <c:set var="diff" value="${pag.kcal_giorno - pag.apporto_calorico}" />
                                         <c:set var="absDiff" value="${diff < 0 ? -diff : diff}" />
-                                        <c:set var="scostamento" value="${absDiff * 100 / targetKcal}" />
+                                        <c:set var="scostamento" value="${absDiff * 100 / pag.apporto_calorico}" />
 
                                         <c:choose>
                                             <c:when test="${scostamento <= 5}">
@@ -143,7 +117,6 @@
                         </c:if>
                     </c:forEach>
                 </c:if>
-
             </c:if>
         </c:otherwise>
     </c:choose>

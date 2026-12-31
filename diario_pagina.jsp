@@ -231,7 +231,7 @@
                                     <tr>
                                         <c:if test="${user.ruolo == 'PZ'}">
                                             <th class="col-azione-pasto">
-                                                <a href="lista_alimenti.jsp?id_tipo_pasto=${id_pasto}&id_pagina=${d_info.ID_pagina}">
+                                                <a href="lista_alimenti_diario.jsp?id_tipo_pasto=${id_pasto}&id_pagina=${d_info.ID_pagina}">
                                                     <img class="img-btn-small" src="add.svg" title="Aggiungi Porzione" alt="Aggiungi Porzione">
                                                 </a>
                                             </th>

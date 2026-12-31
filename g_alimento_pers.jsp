@@ -36,7 +36,7 @@
 
             <c:choose>
                 <c:when test="${empty rset_check.rows}">
-                    <c:set var="errmsg" value="L'alimento non esiste, non è personalizzato, oppure appartiene a un altro paziente." scope="request"/>
+                    <c:set var="errmsg" value="L'alimento non esiste, non Ã¨ personalizzato, oppure appartiene a un altro paziente." scope="request"/>
                     <jsp:forward page="v_scheda_alimento.jsp">
                         <jsp:param name="id_alimento" value="${param.id_da_sostituire}" />
                     </jsp:forward>
@@ -53,7 +53,7 @@
 
                     <c:choose>
                         <c:when test="${alimento.tot_porzioni > 0}">
-                            <c:set var="errmsg" value="L'alimento è già usato nel diario e non può essere eliminato: puoi comunque crearne uno nuovo partendo da questi valori." scope="request"/>
+                            <c:set var="errmsg" value="L'alimento Ã¨ giÃ  usato nel diario e non puÃ² essere eliminato: puoi comunque crearne uno nuovo partendo da questi valori." scope="request"/>
                             <c:set var="id_elimina" value="" />
                         </c:when>
                         <c:otherwise>
@@ -86,11 +86,30 @@
         <tr>
             <td align="center">
                 <div class="scheda-wrapper">
-                    <div class="page-header">
+                    <c:choose>
+                        <c:when test="${not empty param.id_tipo_pasto && not empty param.id_pagina}">
+                            <c:url var="backUrl" value="lista_alimenti_diario.jsp">
+                                <c:param name="id_tipo_pasto" value="${param.id_tipo_pasto}"/>
+                                <c:param name="id_pagina" value="${param.id_pagina}"/>
+                            </c:url>
+                        </c:when>
+                        <c:otherwise>
+                            <c:url var="backUrl" value="lista_alimenti.jsp"/>
+                        </c:otherwise>
+                    </c:choose>
+
+                    <div class="page-header-wback">
+                        <a href="${backUrl}">
+                            <img class="img-btn" src="back.svg" title="Torna alla lista" alt="Indietro">
+                        </a>
                         <h1>Nuovo Alimento Personalizzato</h1>
+                        <span style="width: 24px;"></span>
+
                     </div>
                     <form action="g_alimento_pers.jsp" method="POST">
                         <input type="hidden" name="id_elimina" value="${id_elimina}">
+                        <input type="hidden" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
+                        <input type="hidden" name="id_pagina" value="${param.id_pagina}">
 
                         <h3>
                             <input type="text" name="alimento" class="input-titolo" value="${fn:escapeXml(val_nome)}" placeholder="Nome Alimento" onchange="this.form.submit()">
@@ -132,6 +151,8 @@
                         </table>
                     </form>
                     <form action="a_alimenti_pers.jsp" method="POST" class="btn-group">
+                        <input type="hidden" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
+                        <input type="hidden" name="id_pagina" value="${param.id_pagina}">
                         <input type="hidden" name="action" value="new_alimento">
                         <input type="hidden" name="id_elimina" value="${id_elimina}">
                         <input type="hidden" name="alimento" value="${val_nome}">

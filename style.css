@@ -1317,7 +1317,8 @@ table.maxwidth {
     text-align: center;
 }
 
-.page-header {
+.page-header,
+.page-header-wback {
     background-color: #dcebe7;
     padding: 18px 24px;
     border-radius: 8px;
@@ -1326,23 +1327,35 @@ table.maxwidth {
     text-align: center;
 }
 
+.page-header-wback {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .page-header h1,
-.page-header h2 {
+.page-header h2,
+.page-header-wback h1,
+.page-header-wback h2 {
     margin: 0;
     color: #124f49;
 }
 
 .page-header p,
-.page-header h4 {
+.page-header h4,
+.page-header-wback p,
+.page-header-wback h4 {
     margin: 6px 0 0 0;
     font-size: 14px;
     font-weight: normal;
     color: #263b38;
 }
+
 .scheda-wrapper .header-table {
     width: 100% !important;
     min-width: 520px;
 }
+
 .badge-pers {
     display: inline-block;
     padding: 3px 10px;
@@ -1427,4 +1440,16 @@ table.maxwidth {
     outline: none;
     border-color: #176b63;
     box-shadow: 0 0 0 3px rgba(23, 107, 99, 0.18);
+}
+
+.pill-stato {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 6px;
+    background-color: rgba(255, 255, 255, 0.82);
+    color: #263b38;
+    border: 1px solid rgba(38, 59, 56, 0.25);
 }

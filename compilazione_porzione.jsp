@@ -55,7 +55,7 @@
 
         <c:if test="${empty check_alimento.rows}">
             <c:set var="errmsg" value="Alimento non trovato o non utilizzabile." scope="request"/>
-            <jsp:forward page="lista_alimenti.jsp">
+            <jsp:forward page="lista_alimenti_diario.jsp">
                 <jsp:param name="id_tipo_pasto" value="${param.id_tipo_pasto}"/>
                 <jsp:param name="id_pagina" value="${param.id_pagina}"/>
             </jsp:forward>
@@ -70,9 +70,20 @@
             <td align="center">
                 <div class="scheda-wrapper">
 
-                    <div class="page-header">
-                        <h1>Inserimento porzione</h1>
-                        <h4>${info_pasto.rows[0].Nome_pasto} del <fmt:formatDate value="${page_date}" pattern="dd/MM/yyyy" /></h4>
+                    <c:url var="backUrl" value="lista_alimenti_diario.jsp">
+                        <c:param name="id_tipo_pasto" value="${param.id_tipo_pasto}"/>
+                        <c:param name="id_pagina" value="${param.id_pagina}"/>
+                    </c:url>
+
+                    <div class="page-header-wback">
+                        <a href="${backUrl}">
+                            <img class="img-btn" src="back.svg" title="Torna alla lista" alt="Indietro">
+                        </a>
+                        <div>
+                            <h1>Inserimento porzione</h1>
+                            <h4>${info_pasto.rows[0].Nome_pasto} del <fmt:formatDate value="${page_date}" pattern="dd/MM/yyyy" /></h4>
+                        </div>
+                        <span style="width: 24px;"></span>
                     </div>
 
                     <h2>
@@ -126,6 +137,7 @@
 
                     <div class="btn-group">
                         <form action="a_diario_pagina.jsp" method="POST" style="margin: 0;">
+
                             <input type="hidden" id="action" name="action" value="insert_porzione">
                             <input type="hidden" id="id_tipo_pasto" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
                             <input type="hidden" id="id_pagina" name="id_pagina" value="${param.id_pagina}">

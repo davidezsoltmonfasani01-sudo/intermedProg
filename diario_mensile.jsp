@@ -119,7 +119,7 @@
                                         </c:when>
 
                                         <c:when test="${not empty pagTrovata && pagTrovata.ID_stato != 14}">
-                                            <c:set var="targetKcal" value="${g >= giornoVisitaMese ? visita_nel_mese.rows[0].apporto_calorico : visita_pre_mese.rows[0].apporto_calorico}" />
+                                            <c:set var="targetKcal" value="${pagTrovata.apporto_calorico}" />
                                             <c:set var="diff" value="${pagTrovata.kcal_giorno - targetKcal}" />
                                             <c:set var="absDiff" value="${diff < 0 ? -diff : diff}" />
                                             <c:set var="scostamento" value="${targetKcal > 0 ? (absDiff * 100 / targetKcal) : 0}" />

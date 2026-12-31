@@ -33,9 +33,15 @@ import="java.sql.*" %>
                 WHERE ap.id_alimento = ?
                 <sql:param value="${param.id_alimento}"/>
             </sql:query>
+
+            <c:if test="${empty rset_alimento_pers.rows}">
+                <c:set var="errmsg" value="Alimento personalizzato non presente" scope="request"/>
+                <jsp:forward page="lista_alimenti.jsp"/>
+            </c:if>
+
             <c:choose>
                 <c:when test="${user.Ruolo=='PZ'}">
-                    <c:if test="${empty rset_alimento_pers.rows || rset_alimento_pers.rows[0].ID_pz != user.ID}">
+                    <c:if test="${rset_alimento_pers.rows[0].ID_pz != user.ID}">
                         <c:set var="errmsg" value="Non hai permessi per visualizzare questo alimento" scope="request"/>
                         <jsp:forward page="lista_alimenti.jsp"/>
                     </c:if>
@@ -45,6 +51,7 @@ import="java.sql.*" %>
                     <%@ include file="check_kc.jspf" %>
                 </c:otherwise>
             </c:choose>
+
             <c:if test="${empty rset_alimento_pers.rows}">
                 <c:set var="errmsg" value="Alimento personalizzato non presente" scope="request"/>
                 <jsp:forward page="lista_alimenti.jsp"/>
@@ -68,9 +75,26 @@ import="java.sql.*" %>
 <tr>
     <td align="center">
         <div class="scheda-wrapper">
-            <div class="page-header">
-                <h1 style="color: #176b63">Scheda alimentare</h1>
+            <c:choose>
+                <c:when test="${not empty param.id_tipo_pasto && not empty param.id_pagina}">
+                    <c:url var="backUrl" value="lista_alimenti_diario.jsp">
+                        <c:param name="id_tipo_pasto" value="${param.id_tipo_pasto}"/>
+                        <c:param name="id_pagina" value="${param.id_pagina}"/>
+                    </c:url>
+                </c:when>
+                <c:otherwise>
+                    <c:url var="backUrl" value="lista_alimenti.jsp"/>
+                </c:otherwise>
+            </c:choose>
+
+            <div class="page-header-wback">
+                <a href="${backUrl}">
+                    <img class="img-btn" src="back.svg" title="Torna alla lista" alt="Indietro">
+                </a>
+                <h1 style="color: #176b63; margin: 0 auto;">Scheda alimentare</h1>
+                <span style="width: 24px;"></span>
             </div>
+
             <h2>
                 ${fn:escapeXml(alimento.alimento)}
                 <c:if test="${alimento.personalizzato}">
@@ -81,7 +105,7 @@ import="java.sql.*" %>
                 <sql:query var="rset_stato">
                     SELECT stato
                     FROM Stati
-                    WHERE id_stato= ?
+                    WHERE ID_stato= ?
                     <sql:param value="${alimento.ID_stato}"/>
                 </sql:query>
                 <%-- STATO --%>
@@ -90,7 +114,7 @@ import="java.sql.*" %>
                         <c:when test="${alimento.ID_stato == 18}">
                             <b>Stato:</b>${rset_stato.rows[0].stato} data creazione:(<fmt:formatDate value="${alimento.data_creazione}" pattern="dd/MM/yyyy HH:mm"/>)
                         </c:when>
-                        <c:when test="${alimento.ID_stato == 19 || alimento.id_stato == 20}">
+                        <c:when test="${alimento.ID_stato == 19 || alimento.ID_stato == 20}">
                             <b>Stato:</b>${rset_stato.rows[0].stato} <fmt:formatDate value="${alimento.data_approvazione}" pattern="dd/MM/yyyy HH:mm"/>
                         </c:when>
                     </c:choose>

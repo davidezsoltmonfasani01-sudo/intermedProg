@@ -9,6 +9,7 @@ import="java.sql.*" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags" prefix="upload" %>
 
 
+
 <c:choose>
     <c:when test="${empty user || (user.Ruolo != 'PZ' && user.Ruolo != 'KC')}">
         <c:set var="errmsg" value="Accesso negato." scope="request"/>
@@ -16,31 +17,11 @@ import="java.sql.*" %>
     </c:when>
 
     <c:otherwise>
-        <%-- 1. Verifica se arrivo dal diario per inserire una porzione --%>
-        <c:set var="is_diario" value="${false}" />
-        <c:if test="${user.Ruolo == 'PZ' && not empty param.id_tipo_pasto && not empty param.id_pagina}">
-            <sql:query var="check_pasto">
-                SELECT p.ID_pagina
-                FROM Pagine_Diario p
-                INNER JOIN Tipi_pasti tp ON tp.ID_tipo_pasto = ?
-                WHERE p.ID_pagina = ?
-                AND p.ID_pz = ?
-                <sql:param value="${param.id_tipo_pasto}"/>
-                <sql:param value="${param.id_pagina}"/>
-                <sql:param value="${user.ID}"/>
-            </sql:query>
-            <c:if test="${not empty check_pasto.rows}">
-                <c:set var="is_diario" value="${true}" />
-            </c:if>
-        </c:if>
-
-        <%-- 2. Controllo associazione se KC con id_pz --%>
         <c:if test="${user.Ruolo == 'KC' && not empty param.id_pz}">
             <c:set var="ID_pz" value="${param.id_pz}" />
             <%@ include file="check_kc.jspf" %>
         </c:if>
 
-        <%-- 3. Ordinamento --%>
         <c:choose>
             <c:when test="${param.ordina == 'energia' || param.ordina == 'proteine' || param.ordina == 'lipidi' || param.ordina == 'glucidi' || param.ordina == 'liquido' || param.ordina == 'alimento'}">
                 <c:set var="colonnaOrdine" value="a.${param.ordina}" />
@@ -52,9 +33,8 @@ import="java.sql.*" %>
 
         <c:set var="versoOrdine" value="${param.sort == 'DESC' ? 'DESC' : 'ASC'}" />
 
-        <%-- 4. Query alimenti --%>
         <sql:query var="set_alimenti">
-            SELECT a.*, ap.ID_stato, s.Stato 
+            SELECT a.*, ap.ID_stato, ap.ID_pz, s.Stato
             FROM Alimenti a
             LEFT JOIN Alimenti_Personalizzati ap ON a.id = ap.ID_Alimento
             LEFT JOIN Stati s ON ap.ID_stato = s.ID_stato
@@ -64,34 +44,18 @@ import="java.sql.*" %>
             <c:if test="${param.onlyliquid == '1'}">
                 AND a.liquido = 1
             </c:if>
+
             <c:choose>
-                <c:when test="${is_diario}">
-                    <c:choose>
-                        <c:when test="${param.onlypers == '1'}">
-                            AND (a.personalizzato = 1 AND ap.ID_pz = ? AND ap.ID_stato = 19 AND ap.data_approvazione IS NOT NULL)
-                        </c:when>
-                        <c:otherwise>
-                            AND (
-                            a.personalizzato = 0
-                            OR (a.personalizzato = 1 AND ap.ID_pz = ? AND ap.ID_stato = 19 AND ap.data_approvazione IS NOT NULL)
-                            )
-                        </c:otherwise>
-                    </c:choose>
-                    <sql:param value="${user.ID}"/>
-                </c:when>
-
-
                 <c:when test="${user.Ruolo == 'PZ'}">
                     <c:choose>
                         <c:when test="${param.onlypers == '1'}">
                             AND (a.personalizzato = 1 AND ap.ID_pz = ?)
-                            <sql:param value="${user.ID}"/>
                         </c:when>
                         <c:otherwise>
                             AND (a.personalizzato = 0 OR (a.personalizzato = 1 AND ap.ID_pz = ?))
-                            <sql:param value="${user.ID}"/>
                         </c:otherwise>
                     </c:choose>
+                    <sql:param value="${user.ID}"/>
                 </c:when>
 
                 <c:when test="${user.Ruolo == 'KC' && not empty param.id_pz}">
@@ -100,7 +64,30 @@ import="java.sql.*" %>
                 </c:when>
 
                 <c:otherwise>
-                    AND a.personalizzato = 0
+                    <c:choose>
+                        <c:when test="${param.onlypers == '1'}">
+                            AND (
+                            a.personalizzato = 1
+                            AND ap.ID_pz IN (
+                            SELECT ID_pz FROM Associazioni_KC_PZ
+                            WHERE ID_kc = ? AND id_stato = 2 AND Data_fine IS NULL
+                            )
+                            )
+                        </c:when>
+                        <c:otherwise>
+                            AND (
+                            a.personalizzato = 0
+                            OR (
+                            a.personalizzato = 1
+                            AND ap.ID_pz IN (
+                            SELECT ID_pz FROM Associazioni_KC_PZ
+                            WHERE ID_kc = ? AND id_stato = 2 AND Data_fine IS NULL
+                            )
+                            )
+                            )
+                        </c:otherwise>
+                    </c:choose>
+                    <sql:param value="${user.ID}"/>
                 </c:otherwise>
             </c:choose>
 
@@ -128,10 +115,6 @@ import="java.sql.*" %>
                             </c:if>
 
                             <form action="lista_alimenti.jsp" method="get" style="display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content: center;">
-                                <c:if test="${is_diario}">
-                                    <input type="hidden" name="id_tipo_pasto" value="${param.id_tipo_pasto}">
-                                    <input type="hidden" name="id_pagina" value="${param.id_pagina}">
-                                </c:if>
                                 <c:if test="${user.Ruolo == 'KC' && not empty param.id_pz}">
                                     <input type="hidden" name="id_pz" value="${param.id_pz}">
                                 </c:if>
@@ -148,7 +131,7 @@ import="java.sql.*" %>
                                     Solo liquidi
                                 </label>
 
-                                <c:if test="${user.Ruolo == 'PZ'}">
+                                <c:if test="${empty param.id_pz}">
                                     <label>
                                         <input type="checkbox" name="onlypers" value="1" ${param.onlypers == '1' ? 'checked' : ''} onchange="this.form.submit()">
                                         Solo personalizzati
@@ -169,9 +152,6 @@ import="java.sql.*" %>
                                 </button>
 
                                 <c:choose>
-                                    <c:when test="${is_diario}">
-                                        <a href="lista_alimenti.jsp?id_tipo_pasto=${param.id_tipo_pasto}&id_pagina=${param.id_pagina}" class="submit-btn-small">Reset</a>
-                                    </c:when>
                                     <c:when test="${user.Ruolo == 'KC' && not empty param.id_pz}">
                                         <a href="lista_alimenti.jsp?id_pz=${param.id_pz}" class="submit-btn-small">Reset</a>
                                     </c:when>
@@ -193,13 +173,13 @@ import="java.sql.*" %>
                                             <th>Grassi (g)</th>
                                             <th>Carboidrati (g)</th>
                                             <th class="text-center">Liquido (SI/NO)</th>
-                                            <th class="text-center">${is_diario ? 'Inserisci' : 'Scheda'}</th>
+                                            <th class="text-center">Scheda</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <c:forEach var="alimento" items="${set_alimenti.rows}">
                                             <c:set var="classeRiga" value="" />
-                                            <c:if test="${!is_diario && alimento.personalizzato}">
+                                            <c:if test="${alimento.personalizzato}">
                                                 <c:choose>
                                                     <c:when test="${alimento.ID_stato == 19}"><c:set var="classeRiga" value="riga-attiva" /></c:when>
                                                         <c:when test="${alimento.ID_stato == 18}"><c:set var="classeRiga" value="riga-attesa" /></c:when>
@@ -211,47 +191,50 @@ import="java.sql.*" %>
                                                             <td>
                                                                 ${fn:escapeXml(alimento.alimento)}
                                                                 <c:if test="${alimento.personalizzato}">
-                                                                    <c:choose>
-                                                                        <c:when test="${alimento.ID_stato == 19}"><c:set var="classePillola" value="day-verde" /></c:when>
-                                                                            <c:when test="${alimento.ID_stato == 18}"><c:set var="classePillola" value="day-giallo" /></c:when>
-                                                                                <c:when test="${alimento.ID_stato == 20}"><c:set var="classePillola" value="day-rosso" /></c:when>
-                                                                                    <c:otherwise><c:set var="classePillola" value="badge-pers" /></c:otherwise>
-                                                                                    </c:choose>
+                                                                    <span class="pill-stato">
+                                                                        <b>Stato:</b> ${fn:escapeXml(alimento.Stato)}
+                                                                    </span>
 
-                                                                                    <span class="${classePillola}" style="display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; margin-left: 6px; cursor: default;">
-                                                                                        ${fn:escapeXml(alimento.Stato)}
-                                                                                    </span>
-                                                                                </c:if>
-                                                                            </td>
+                                                                    <c:if test="${user.Ruolo == 'KC'}">
+                                                                        <sql:query var="info_pz">
+                                                                            SELECT u.Nome, u.Cognome, akp.ID_associazione
+                                                                            FROM Utenti u
+                                                                            INNER JOIN Associazioni_KC_PZ akp ON u.ID = akp.ID_pz
+                                                                            WHERE u.ID = ?
+                                                                            AND akp.ID_kc = ?
+                                                                            AND akp.Data_fine IS NULL
+                                                                            <sql:param value="${alimento.ID_pz}"/>
+                                                                            <sql:param value="${user.ID}"/>
+                                                                        </sql:query>
+                                                                        <c:set var="pz" value="${info_pz.rows[0]}" />
 
-                                                                            <td>${alimento.energia}</td>
-                                                                            <td>${alimento.proteine}</td>
-                                                                            <td>${alimento.lipidi}</td>
-                                                                            <td>${alimento.glucidi}</td>
-                                                                            <td class="text-center">${alimento.liquido ? 'SI' : 'NO'}</td>
-                                                                            <td class="text-center">
-                                                                                <c:choose>
-                                                                                    <c:when test="${is_diario}">
-                                                                                        <a href="compilazione_porzione.jsp?id_tipo_pasto=${param.id_tipo_pasto}&id_pagina=${param.id_pagina}&id_alimento=${alimento.id}">
-                                                                                            <img src="GoTo.svg" alt="Inserisci" class="img-btn">
-                                                                                        </a>
-                                                                                    </c:when>
-                                                                                    <c:otherwise>
-                                                                                        <a href="v_scheda_alimento.jsp?id_alimento=${alimento.id}">
-                                                                                            <img src="GoTo.svg" alt="Scheda" class="img-btn">
-                                                                                        </a>
-                                                                                    </c:otherwise>
-                                                                                </c:choose>
-                                                                            </td>
-                                                                        </tr>
-                                                                    </c:forEach>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
+                                                                        <a href="info_paziente.jsp?id_paziente=${alimento.ID_pz}&id_associazione=${pz.ID_associazione}"
+                                                                        class="pill-stato"
+                                                                        style="text-decoration: none;">
+                                                                        <b>Paziente:</b> ${fn:escapeXml(pz.Cognome)} ${fn:escapeXml(pz.Nome)}
+                                                                    </a>
+                                                                </c:if>
+                                                            </c:if>
+                                                        </td>
+                                                        <td>${alimento.energia}</td>
+                                                        <td>${alimento.proteine}</td>
+                                                        <td>${alimento.lipidi}</td>
+                                                        <td>${alimento.glucidi}</td>
+                                                        <td class="text-center">${alimento.liquido ? 'SI' : 'NO'}</td>
+                                                        <td class="text-center">
+                                                            <a href="v_scheda_alimento.jsp?id_alimento=${alimento.id}">
+                                                                <img src="GoTo.svg" alt="Scheda" class="img-btn">
+                                                            </a>
+                                                        </td>
+                                                    </tr>
+                                                </c:forEach>
+                                            </tbody>
+                                        </table>
+                                    </div>
 
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                            <%@ include file="layout_bottom.jspf" %>
-                                        </c:otherwise>
-                                    </c:choose>
+                                </div>
+                            </td>
+                        </tr>
+                        <%@ include file="layout_bottom.jspf" %>
+                    </c:otherwise>
+                </c:choose>
