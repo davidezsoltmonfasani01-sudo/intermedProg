@@ -5,6 +5,13 @@
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn" %>
 <%@ taglib uri="http://it.unipv.bmilab.uploadtags"      prefix="upload" %>
+
+<c:if test="${empty user || (user.Ruolo != 'MN' && user.Ruolo != 'KC') || user.ID_stato != 2}" >
+  <c:set var="errmsg" value="Accesso negato: non hai i permessi per accedere alla risorsa" scope="request"/>
+   		<jsp:forward page="dispatch_home.jsp"/>
+  </c:if>
+  
+  
 <c:if test="${empty param.data_certificazione ||
               (user.Ruolo == 'MN' && empty param.numero_albo) ||
               empty param.messaggio_presentazione}">
@@ -20,8 +27,9 @@ SELECT ID_utente
  <sql:param value="${user.ID}"/>
 </sql:query>
 
+<c:choose>
 
-<c:if test="${rset_controllo_scheda_professionale.rowCount == 0}">
+<c:when test="${rset_controllo_scheda_professionale.rowCount == 0}">
 <sql:update var="riga_scheda_professionale">
 INSERT INTO Schede_Professionali (ID_utente, Presentazione, data_certificazione, numero_albo)
 VALUES (?, ?, ?, ?)
@@ -36,18 +44,11 @@ VALUES (?, ?, ?, ?)
   
 </sql:update>
 
-<sql:update var="riga_scheda_professionale">
-UPDATE Utenti
-SET ID_Stato = 2
-WHERE ID = ?
-  <sql:param value="${user.ID}"/>
-</sql:update>
+<c:set var="confmsg" value="Scheda Professionale compilata correttamente" scope="request"/>
+<jsp:forward page="compilazione_scheda_professionale.jsp"/>
+</c:when>
 
-<c:set target="${user}" property="ID_stato" value="${2}"/>
-<c:set target="${user}" property="Stato" value="Attivo"/>
-<jsp:forward page="dispatch_home.jsp"/>
-</c:if>
-
+<c:otherwise>
 <sql:update var="riga_scheda_professionale">
 UPDATE Schede_Professionali
 SET Presentazione = ?, data_certificazione = ?, numero_albo = ?
@@ -64,5 +65,7 @@ WHERE ID_utente = ?
   <sql:param value="${user.ID}"/>
 </sql:update>
 
-
-<jsp:forward page="dispatch_home.jsp"/>
+<c:set var="confmsg" value="Scheda Professionale aggiornata correttamente" scope="request" />
+<jsp:forward page="compilazione_scheda_professionale.jsp"/>
+</c:otherwise>
+</c:choose>
